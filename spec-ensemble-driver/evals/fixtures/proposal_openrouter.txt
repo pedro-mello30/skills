@@ -1,0 +1,6 @@
+# Proposal for §4.6
+
+We can add idempotency support to tools. The idea is that some tools are safe to
+run again and some are not. We should mark the safe ones somehow and use that
+information when retrying. This keeps things flexible and we can figure out the
+details later as needed.

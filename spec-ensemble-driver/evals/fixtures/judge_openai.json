@@ -1,0 +1,5 @@
+{
+  "clarity": {"score": 88, "rationale": "Unambiguous, no TBDs, consistent manifest terminology.", "evidence": "'idempotent defaults to false; authors must opt in'"},
+  "consistency": {"score": 90, "rationale": "Aligns with Art. III deny-by-default and Spec 0002 lifecycle.", "evidence": "Cites §4.2 and §7.7 without conflict."},
+  "feasibility": {"score": 85, "rationale": "Implementable within existing schema + runtime seams.", "evidence": "Four concrete steps against named files."}
+}

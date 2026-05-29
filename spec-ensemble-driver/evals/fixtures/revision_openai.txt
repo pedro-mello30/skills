@@ -1,0 +1,44 @@
+# Revised proposal for §4.6 — Idempotency declaration
+
+## Outcomes
+Tool authors declare `idempotent: bool` in the tool manifest. A `pure`
+`side_effect_class` must imply `idempotent: true` automatically at validation
+time. This enables safe retry-on-crash semantics for the durable executor while
+keeping non-idempotent tools protected.
+
+## In scope / Out of scope
+In scope: the manifest field, its conservative default, the `pure` implication
+rule, the crash-resume guard that reads it, and the audit events that record
+each decision. Out of scope: saga/compensation (non-goal), heartbeat semantics,
+and any change to non-idempotent tool execution ordering.
+
+## Constraints honored
+- Art. III deny-by-default: `idempotent` must default to `false`; authors must
+  explicitly opt in.
+- The system must not auto-resume after a non-idempotent mid-tool crash without
+  a `human.resume` signal carrying a decision.
+- Canonical YAML must remain the source of truth (Art. I).
+
+## Prior decisions built on
+Extends Spec 0002 §4.2 step lifecycle and the §7.7 healer-readiness invariant;
+reuses the §5.4 redaction rules for any recorded reason.
+
+## Task breakdown
+1. Add `idempotent` to `tool.schema.json` with default `false`.
+2. Derive `idempotent: true` when `side_effect_class == pure` during validation.
+3. Gate crash-resume on the declared value in `runtime.py resume`.
+4. Emit `tool.retry_scheduled` before any retry and `runtime.refused` on a
+   blocked non-idempotent resume (Art. IV).
+
+## Verification criteria (measurable)
+- A `pure` tool with no explicit field must validate as `idempotent: true`.
+- The schema must reject non-boolean `idempotent` values with a non-zero exit.
+- A non-idempotent tool that crashes mid-attempt must not auto-resume; the run
+  must enter `awaiting_resume` within 1 step and shall require a `human.resume`
+  signal before continuing.
+- §7.2 ordering test: every retry will be preceded by a `tool.retry_scheduled`
+  event; a resume will be preceded by `workflow.resumed`.
+- §7.4 test: a blocked resume must emit exactly 1 `runtime.refused` event with
+  `reason=non_idempotent_resume`.
+- Replay of the audit log must reach the same suspend point in under 50 ms for a
+  10-event history.

@@ -1,0 +1,14 @@
+# Secrets — never commit. Keys live in per-skill .env (copy from .env.example).
+.env
+**/.env
+*.key
+
+# Python
+__pycache__/
+*.pyc
+
+# OS junk
+.DS_Store
+
+# Skill packaging output
+*.skill

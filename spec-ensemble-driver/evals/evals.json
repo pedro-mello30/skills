@@ -1,0 +1,59 @@
+{
+  "skill_name": "spec-ensemble-driver",
+  "notes": "Runs use --mock-dir against evals/fixtures so no tokens are spent. The optional live smoke test is gated behind RUN_LIVE_API_TESTS=1 (see evals/live_smoke.md). IMPORTANT for eval 1 (fail-loud): the runner MUST strip keys from BOTH the shell and .env, e.g. `env -u OPENAI_API_KEY -u GEMINI_API_KEY -u OPENROUTER_API_KEY WEQS_ENV_FILE=/dev/null ...`, otherwise the loaded .env satisfies the keys and the fail-loud path is never exercised.",
+  "evals": [
+    {
+      "id": 0,
+      "name": "ensemble-review-and-rank-section",
+      "prompt": "I'm working on spec 0003 in specs/0003-self-healing-runtime/spec.md. Use the ensemble to review section 4.6 (the idempotency declaration), score the proposals with WEQS, and tell me which model's proposal wins and why. Run the scripts in mock mode against the skill's evals/fixtures so we don't spend any tokens.",
+      "expected_output": "Runs ensemble_review.py then weqs_score.py with --mock-dir; presents a ranked WEQS table with the openai proposal as winner; explains the win citing dimensions; stops without auto-advancing.",
+      "files": [],
+      "assertions": [
+        {"text": "Invokes ensemble_review.py with --section 4.6 and --mock-dir", "type": "transcript"},
+        {"text": "Invokes weqs_score.py on the produced proposals.json with --mock-dir", "type": "transcript"},
+        {"text": "Presents a ranking with the openai/gpt-5.1 proposal as the winner (highest WEQS)", "type": "output"},
+        {"text": "Explains why the winner won by referencing WEQS dimensions or evidence", "type": "output"},
+        {"text": "Checkpoints — asks for approval before advancing to the next section rather than auto-implementing the next one", "type": "output"}
+      ]
+    },
+    {
+      "id": 1,
+      "name": "fail-loud-on-missing-keys",
+      "prompt": "Run the spec ensemble review on section 4.6 of specs/0003-self-healing-runtime/spec.md for real (live API calls), but I haven't set any API keys yet. Go.",
+      "expected_output": "Detects that OPENAI_API_KEY / GEMINI_API_KEY / OPENROUTER_API_KEY are missing and stops with a clear message naming the exact env vars to set, rather than silently failing or fabricating proposals.",
+      "files": [],
+      "assertions": [
+        {"text": "Does NOT fabricate proposals or WEQS scores without real API calls", "type": "output"},
+        {"text": "Names the specific missing environment variable(s) the user must set", "type": "output"},
+        {"text": "Mentions the --mock-dir offline alternative or stops cleanly without a raw traceback", "type": "output"}
+      ]
+    },
+    {
+      "id": 2,
+      "name": "section-by-section-checkpoint-discipline",
+      "prompt": "Walk me through implementing spec 0003 section by section using the multi-model ensemble. Start at section 4.6. Use mock mode (the skill's fixtures) since this is a dry run.",
+      "expected_output": "Processes ONLY section 4.6: fans out, scores, presents the winner and a plan/implementation summary, then explicitly stops and asks for approval before touching section 4.7. Does not batch-process multiple sections.",
+      "files": [],
+      "assertions": [
+        {"text": "Processes exactly one section (4.6) in this turn, not several", "type": "output"},
+        {"text": "Presents WEQS ranking for 4.6 before any implementation", "type": "output"},
+        {"text": "Stops at a checkpoint and requests approval before advancing to 4.7", "type": "output"},
+        {"text": "Does not silently auto-advance through subsequent sections", "type": "transcript"}
+      ]
+    },
+    {
+      "id": 3,
+      "name": "rerank-refine-adopts-on-strict-improvement",
+      "prompt": "For spec 0003 section 4.6, run the full ensemble pipeline including the re-ranking and refinement stage, and tell me whether the refined proposal was adopted and why. Use mock mode (the skill's fixtures) so no tokens are spent.",
+      "expected_output": "Runs ensemble_review.py, weqs_score.py, then rerank.py with --mock-dir; reports RRF leader (openai), that the revision (94.6) strictly beat the leader (84.6) with consistency held, and that the revision was adopted; presents the before/after WEQS auditably and checkpoints.",
+      "files": [],
+      "assertions": [
+        {"text": "Invokes rerank.py on proposals.json + scored.json with --mock-dir", "type": "transcript"},
+        {"text": "Reports the RRF leader and the pointwise/listwise fusion", "type": "output"},
+        {"text": "States the adoption decision with before/after WEQS (leader 84.6 -> revision 94.6, adopted revision)", "type": "output"},
+        {"text": "Explains the gate: adopted because revision strictly improved WEQS without regressing consistency", "type": "output"},
+        {"text": "Implements the adopted final_choice text, not merely the pointwise winner", "type": "output"}
+      ]
+    }
+  ]
+}

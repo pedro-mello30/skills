@@ -1,0 +1,33 @@
+# Proposal for §4.6 — Idempotency declaration
+
+## Outcomes
+Tool authors can declare `idempotent: bool` in the tool manifest. A `pure`
+`side_effect_class` implies `idempotent: true` automatically. This enables
+safe retry-on-crash semantics for the durable executor.
+
+## In scope / Out of scope
+In scope: the manifest field, its default, the `pure` implication, and the
+crash-resume guard that reads it. Out of scope: saga/compensation (non-goal),
+heartbeat semantics, and any change to non-idempotent tool execution order.
+
+## Constraints honored
+- Art. III deny-by-default: `idempotent` defaults to `false`; authors must opt in.
+- Must not auto-resume after a non-idempotent mid-tool crash without a
+  `human.resume` signal carrying a decision.
+- Canonical YAML stays the source of truth (Art. I).
+
+## Prior decisions built on
+Extends Spec 0002 §4.2 step lifecycle and the §7.7 healer-readiness invariant.
+
+## Task breakdown
+1. Add `idempotent` to `tool.schema.json` with default false.
+2. Derive `idempotent: true` when `side_effect_class == pure` during validation.
+3. Gate crash-resume on the declared value in `runtime.py resume`.
+4. Emit `tool.retry_scheduled` before any retry (Art. IV).
+
+## Verification criteria
+- A `pure` tool with no explicit field validates as `idempotent: true`.
+- A non-idempotent tool that crashes mid-attempt must not auto-resume; the run
+  must enter `awaiting_resume` within 1 step and require a `human.resume` signal.
+- §7.2 ordering test: every retry is preceded by a `tool.retry_scheduled` event.
+- Schema rejects `idempotent` values that are not booleans (non-zero exit).

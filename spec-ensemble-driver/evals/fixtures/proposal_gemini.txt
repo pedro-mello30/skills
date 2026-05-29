@@ -1,0 +1,20 @@
+# Proposal for §4.6 — Idempotency declaration
+
+## Outcomes
+Add an `idempotent` flag to the tool manifest so the runtime knows which tools
+are safe to retry. Pure tools should be treated as idempotent.
+
+## Scope
+In scope: the manifest field and the validation rule that links it to
+`side_effect_class`. Out of scope: compensation logic.
+
+## Constraints
+Defaults should be conservative — a tool is not idempotent unless it says so.
+Builds on the existing Spec 0002 manifest and step lifecycle.
+
+## Task breakdown
+1. Extend the tool schema with the `idempotent` field.
+2. Set it true automatically for pure tools at validation time.
+3. Use the flag when deciding whether to resume after a crash.
+
+(Verification of the resume behavior to be determined during implementation.)

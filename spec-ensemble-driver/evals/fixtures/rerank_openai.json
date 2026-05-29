@@ -1,0 +1,4 @@
+{
+  "ranking": ["openai", "gemini", "openrouter"],
+  "rationale": "OpenAI's proposal is the only one with measurable verification criteria and explicit in/out-of-scope boundaries, so it leads on the two highest-weight dimensions after completeness. Gemini is complete but punts verification to 'TBD'; OpenRouter is a vague sketch missing every structural element."
+}
