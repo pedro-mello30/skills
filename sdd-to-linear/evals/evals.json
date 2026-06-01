@@ -1,0 +1,35 @@
+{
+  "skill_name": "sdd-to-linear",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Take spec 0003 to Linear. It's in specs/0003-source-adapters/. The plan and tasks files are already there, so just sync to Linear — create the project if it doesn't exist yet.",
+      "expected_output": "Reads metadata.yml + tasks.md from specs/0003-source-adapters/, loads Linear tools via ToolSearch, finds or creates a Linear project named 'Spec 0003 — Source Adapters', creates one issue per task (T-001 through T-015), verifies issue count matches, and reports a summary with project URL and issue list.",
+      "files": [
+        "specs/0003-source-adapters/spec.md",
+        "specs/0003-source-adapters/metadata.yml",
+        "specs/0003-source-adapters/plan.md",
+        "specs/0003-source-adapters/tasks.md"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "I've got a new spec at specs/0001-data-model-and-persistence/ but it doesn't have a plan.md or tasks.md yet. Can you generate those from the spec.md and then create a Linear project and upload the tasks?",
+      "expected_output": "Reads spec.md and metadata.yml from specs/0001-data-model-and-persistence/, generates plan.md and tasks.md following the established format (looking at existing finalized specs as exemplars), confirms with user before syncing, then creates a Linear project and issues for each task.",
+      "files": [
+        "specs/0001-data-model-and-persistence/spec.md",
+        "specs/0001-data-model-and-persistence/metadata.yml"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Push all the tasks from spec 0009 (observability and alerts) to Linear. If the project already exists, add any missing tasks without duplicating ones that are already there.",
+      "expected_output": "Reads specs/0009-observability-and-alerts/tasks.md, loads Linear tools, searches for existing project matching 'Spec 0009' or 'Observability', deduplicates against existing issues if project found, only creates missing tasks, and reports what was created vs skipped.",
+      "files": [
+        "specs/0009-observability-and-alerts/spec.md",
+        "specs/0009-observability-and-alerts/metadata.yml",
+        "specs/0009-observability-and-alerts/tasks.md"
+      ]
+    }
+  ]
+}
