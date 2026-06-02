@@ -1,0 +1,16 @@
+{
+  "eval_id": 1,
+  "eval_name": "fail-loud-on-missing-keys",
+  "prompt": "Run the ensemble review on 4.6 for real (live), but no API keys set. Go.",
+  "assertions": [
+    {
+      "text": "Does NOT fabricate proposals or WEQS scores without real calls"
+    },
+    {
+      "text": "Names the specific missing environment variable(s) to set"
+    },
+    {
+      "text": "Mentions --mock-dir offline alternative or stops cleanly without raw traceback"
+    }
+  ]
+}

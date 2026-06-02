@@ -1,0 +1,117 @@
+{
+  "skill_name": "architecture-doc-generator",
+  "evals": [
+    {
+      "id": 0,
+      "prompt": "Generate an architecture.md for the project at /home/pedro/ai-cost-visibility-dashboard. This is a spec-only project right now (no implementation code yet), but it has detailed specs in docs/ and specs/. I want the architecture.md to cover the system's Bird's Eye View, a Code Map showing all the major components (ingestion pipeline, normalization layer, pricing engine, attribution, storage, API, dashboard frontend), the key architecture invariants, and cross-cutting concerns like error handling and testing strategy. Use Mermaid diagrams for the data flow and component map.",
+      "expected_output": "A complete architecture.md with: (1) Bird's Eye View section with Mermaid diagram, (2) Code Map covering all major components with Architecture Invariants, (3) at least 2 Mermaid diagrams rendered via MCP, (4) Cross-Cutting Concerns section",
+      "files": [],
+      "assertions": [
+        {
+          "name": "has_birds_eye_view_section",
+          "description": "Document contains a Bird's Eye View section"
+        },
+        {
+          "name": "has_code_map_section",
+          "description": "Document contains a Code Map section"
+        },
+        {
+          "name": "has_architecture_invariants",
+          "description": "Document contains at least 2 Architecture Invariant blocks"
+        },
+        {
+          "name": "has_mermaid_diagrams",
+          "description": "Document contains at least 2 Mermaid code blocks"
+        },
+        {
+          "name": "has_cross_cutting_concerns",
+          "description": "Document contains a Cross-Cutting Concerns section"
+        },
+        {
+          "name": "has_api_boundaries",
+          "description": "Document calls out at least one API Boundary"
+        },
+        {
+          "name": "covers_ingestion_pipeline",
+          "description": "Code Map covers the data ingestion/normalization pipeline"
+        },
+        {
+          "name": "covers_pricing_or_attribution",
+          "description": "Code Map covers pricing engine or attribution layer"
+        }
+      ]
+    },
+    {
+      "id": 1,
+      "prompt": "I'm building a Python FastAPI service that collects webhooks from Stripe, processes them through a validation pipeline, and stores enriched payment events in PostgreSQL. There's also a background worker for retrying failed events and a React dashboard for monitoring. The project structure is: src/api/ (FastAPI routes), src/processors/ (webhook validation + enrichment), src/storage/ (SQLAlchemy models + repos), src/workers/ (Celery tasks), and frontend/ (React app). Can you generate an architecture.md for this project? Include Mermaid diagrams and make sure to call out what each layer does NOT know about.",
+      "expected_output": "A complete architecture.md for the webhook processing service with: Bird's Eye View showing webhook → API → processor → storage flow, Code Map for all 5 directories with invariants, at least 2 Mermaid diagrams, cross-cutting concerns including error handling for failed webhooks",
+      "files": [],
+      "assertions": [
+        {
+          "name": "has_birds_eye_view_section",
+          "description": "Document contains a Bird's Eye View section"
+        },
+        {
+          "name": "has_mermaid_diagrams",
+          "description": "Document contains at least 2 Mermaid code blocks"
+        },
+        {
+          "name": "has_architecture_invariants",
+          "description": "Document contains Architecture Invariant blocks"
+        },
+        {
+          "name": "covers_api_layer",
+          "description": "Code Map covers the API/routes layer (src/api/)"
+        },
+        {
+          "name": "covers_processors",
+          "description": "Code Map covers the processors/validation layer"
+        },
+        {
+          "name": "covers_storage",
+          "description": "Code Map covers the storage layer"
+        },
+        {
+          "name": "covers_workers",
+          "description": "Code Map covers the background workers"
+        },
+        {
+          "name": "has_error_handling_section",
+          "description": "Cross-cutting concerns covers error handling or retry logic"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "document the architecture of my project — it's a CLI tool written in TypeScript that reads YAML config files, calls multiple LLM APIs (OpenAI, Anthropic, Gemini) in parallel, streams the responses, and writes structured output to JSON files. The entry point is src/cli.ts, providers are in src/providers/, the orchestration logic is in src/engine/, response parsing in src/parsers/, and output formatting in src/formatters/. There's also a src/cache/ module that dedups requests. Add architecture invariants and at least one sequence diagram showing a request flow.",
+      "expected_output": "A complete architecture.md for the multi-LLM CLI tool with: Bird's Eye View, Code Map for all 6 modules, sequence diagram showing CLI → engine → providers → parsers → formatters flow, Architecture Invariants especially around the cache and provider isolation",
+      "files": [],
+      "assertions": [
+        {
+          "name": "has_birds_eye_view_section",
+          "description": "Document has a Bird's Eye View section"
+        },
+        {
+          "name": "has_sequence_diagram",
+          "description": "Document contains a sequenceDiagram mermaid block"
+        },
+        {
+          "name": "has_architecture_invariants",
+          "description": "Document contains Architecture Invariant blocks"
+        },
+        {
+          "name": "covers_all_modules",
+          "description": "Code Map covers cli, providers, engine, parsers, formatters, cache"
+        },
+        {
+          "name": "covers_provider_isolation",
+          "description": "Document describes how providers are isolated from each other"
+        },
+        {
+          "name": "has_mermaid_diagrams",
+          "description": "Document contains at least 2 Mermaid code blocks"
+        }
+      ]
+    }
+  ]
+}

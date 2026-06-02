@@ -1,0 +1,95 @@
+{
+  "weights": {
+    "impact": 3.0,
+    "reach": 1.5,
+    "alignment": 2.0,
+    "effort": 2.0,
+    "risk": 1.5
+  },
+  "ranked": [
+    {
+      "title": "Implement Track F: check_workflow_determinism AST validator",
+      "why": "Spec 0003 \u00a73 states a 'determinism sub-invariant' and \u00a76.5 names the rule, but validate.py Rule 6 is a pass-through stub. The seam-OSS-later promise (Temporal swap) depends on this invariant being enforced at validate time, not just stated in prose.",
+      "impact": 8,
+      "reach": 6,
+      "alignment": 9,
+      "effort": 4,
+      "risk": 2,
+      "confidence": 0.9,
+      "iqs": 67.5,
+      "_raw": 40.0
+    },
+    {
+      "title": "Implement Spec 0003 Tracks C\u2013E: retry envelope, timeout wiring, suspend/resume",
+      "why": "Tracks A, B, and D (enforcement.py) landed, but the retry loop (Track C), suspend/resume (Track E), and the 45 acceptance tests (Track G) are entirely missing. The runtime can still hang indefinitely on transient failures and has no crash-resume path.",
+      "impact": 9,
+      "reach": 8,
+      "alignment": 10,
+      "effort": 9,
+      "risk": 6,
+      "confidence": 0.85,
+      "iqs": 56.9,
+      "_raw": 32.0
+    },
+    {
+      "title": "Add Makefile resume/signal targets and runtime suspend/resume ergonomics",
+      "why": "Spec 0003 Track H (T34\u2013T36) defines make runtime-resume, make runtime-signal, and improved exit-code handling, but none of these targets exist. Operators can't easily exercise suspend/resume without hand-crafting CLI invocations.",
+      "impact": 4,
+      "reach": 3,
+      "alignment": 6,
+      "effort": 2,
+      "risk": 1,
+      "confidence": 0.95,
+      "iqs": 55.1,
+      "_raw": 23.0
+    },
+    {
+      "title": "Unblock remote runner_class by wiring RunnerDecision into control_plane (Spec 0004 \u00a74.4)",
+      "why": "validate.py Rule 3 blocks any runner_class != 'local' with a 'not yet supported' error. Spec 0004 is drafted but entirely unimplemented \u2014 the control_plane has no select_runner function, no RunnerDecision dataclass, and no envelope-classification logic.",
+      "impact": 8,
+      "reach": 7,
+      "alignment": 9,
+      "effort": 7,
+      "risk": 5,
+      "confidence": 0.75,
+      "iqs": 49.5,
+      "_raw": 31.0
+    },
+    {
+      "title": "Lift skill and workflow artifacts to maturity L2 (add golden tests)",
+      "why": "code-review skill and workflow are at maturity: 1 (typed) per their manifests, and no golden or safety tests exist for them. static-analyzer is at maturity: 2 but its tests live in .os/artifacts/tools/static-analyzer which only has a stub. The render pipeline has no per-artifact conformance suite.",
+      "impact": 5,
+      "reach": 4,
+      "alignment": 7,
+      "effort": 4,
+      "risk": 1,
+      "confidence": 0.8,
+      "iqs": 48.4,
+      "_raw": 25.5
+    },
+    {
+      "title": "Add a second workflow to prove the generic interpreter handles non-trivial DAGs",
+      "why": "Only one workflow (code-review) exists, with a two-step linear DAG. The interpreter has no real test of parallel or fan-out steps, depends_on DAG resolution, or more than one tool type. Coverage is thin for the workflow execution seam.",
+      "impact": 5,
+      "reach": 5,
+      "alignment": 6,
+      "effort": 5,
+      "risk": 2,
+      "confidence": 0.8,
+      "iqs": 45.2,
+      "_raw": 21.5
+    },
+    {
+      "title": "Promote artifacts to L3: add observability traces to skill and workflow artifacts",
+      "why": "No skill or workflow artifact emits traces, costs, or policy decisions (the L3 promotion requirement per maturity/ladder.md). The audit log exists for tool calls, but the skill layer above it is trace-blind.",
+      "impact": 6,
+      "reach": 5,
+      "alignment": 7,
+      "effort": 6,
+      "risk": 3,
+      "confidence": 0.7,
+      "iqs": 40.6,
+      "_raw": 23.0
+    }
+  ]
+}

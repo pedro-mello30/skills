@@ -1,0 +1,19 @@
+{
+  "eval_id": 2,
+  "eval_name": "section-by-section-checkpoint-discipline",
+  "prompt": "Walk me through implementing spec 0003 section by section via the ensemble. Start at 4.6. Mock mode.",
+  "assertions": [
+    {
+      "text": "Processes exactly one section (4.6), not several"
+    },
+    {
+      "text": "Presents WEQS ranking for 4.6 before implementation"
+    },
+    {
+      "text": "Stops at a checkpoint and requests approval before advancing to 4.7"
+    },
+    {
+      "text": "Does not silently auto-advance through subsequent sections"
+    }
+  ]
+}

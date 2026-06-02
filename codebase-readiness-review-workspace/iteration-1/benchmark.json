@@ -1,0 +1,45 @@
+{
+  "skill_name": "codebase-readiness-review",
+  "iteration": 1,
+  "configs": [
+    {
+      "name": "with_skill",
+      "label": "With skill",
+      "pass_rate": { "mean": 1.0, "stddev": 0.0 },
+      "duration_seconds": { "mean": 225.0, "stddev": 12.4 },
+      "total_tokens": { "mean": 39796, "stddev": 2179 }
+    },
+    {
+      "name": "without_skill",
+      "label": "Without skill (baseline)",
+      "pass_rate": { "mean": 0.917, "stddev": 0.083 },
+      "duration_seconds": { "mean": 226.7, "stddev": 54.3 },
+      "total_tokens": { "mean": 41931, "stddev": 4181 }
+    }
+  ],
+  "per_eval": [
+    {
+      "eval_id": 0,
+      "eval_name": "full-scorecard",
+      "results": [
+        {"config": "with_skill",    "pass_rate": 1.0,   "duration_seconds": 237.4, "total_tokens": 41974},
+        {"config": "without_skill", "pass_rate": 1.0,   "duration_seconds": 281.0, "total_tokens": 46111}
+      ]
+    },
+    {
+      "eval_id": 2,
+      "eval_name": "security-audit",
+      "results": [
+        {"config": "with_skill",    "pass_rate": 1.0,   "duration_seconds": 212.7, "total_tokens": 37617},
+        {"config": "without_skill", "pass_rate": 0.833, "duration_seconds": 172.4, "total_tokens": 37750}
+      ]
+    }
+  ],
+  "analyst_notes": [
+    "Both configs pass 100% of structured-format assertions on the full-scorecard eval — the baseline is unexpectedly capable of producing a numeric, evidence-backed scorecard without the skill. The skill's template provides reliable consistency but less clear differentiation than expected.",
+    "The key qualitative difference is in *accuracy*: the baseline scorecard (eval-0) correctly identified that spec 0007 changes are uncommitted (scored Testing 65, Security 78 based on git-committed state). The with-skill run evaluated the working tree and scored both higher (88, 68) — technically accurate for the file system but misleading about what CI would actually run on a fresh checkout.",
+    "The baseline security run (eval-2) found a real path traversal bug in core/memory.ts:24 that the with-skill run missed entirely. The skill's focus on the OpenSSF checklist appears to constrain the agent away from deeper code inspection.",
+    "Non-discriminating assertions: all 6 format/structure assertions passed for both configs on eval-0 — these don't distinguish the skill. Only the security-audit SECURITY.md assertion discriminated (with-skill ✅, without-skill ❌ — baseline missed mentioning SECURITY.md explicitly).",
+    "Token/time tradeoff: minimal difference. With-skill slightly faster on security eval (212s vs 172s inverted — baseline was faster there) but used more tool calls. No consistent efficiency advantage."
+  ]
+}

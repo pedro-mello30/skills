@@ -1,0 +1,13 @@
+{
+  "eval_id": 2,
+  "eval_name": "typescript-llm-cli",
+  "prompt": "document the architecture of my project — it's a CLI tool written in TypeScript that reads YAML config files, calls multiple LLM APIs (OpenAI, Anthropic, Gemini) in parallel, streams the responses, and writes structured output to JSON files. The entry point is src/cli.ts, providers are in src/providers/, the orchestration logic is in src/engine/, response parsing in src/parsers/, and output formatting in src/formatters/. There's also a src/cache/ module that dedups requests. Add architecture invariants and at least one sequence diagram showing a request flow.",
+  "assertions": [
+    {"text": "Document has a Bird's Eye View section", "passed": false, "evidence": ""},
+    {"text": "Document contains a sequenceDiagram mermaid block", "passed": false, "evidence": ""},
+    {"text": "Document contains Architecture Invariant blocks", "passed": false, "evidence": ""},
+    {"text": "Code Map covers cli, providers, engine, parsers, formatters, cache", "passed": false, "evidence": ""},
+    {"text": "Document describes how providers are isolated from each other", "passed": false, "evidence": ""},
+    {"text": "Document contains at least 2 Mermaid code blocks", "passed": false, "evidence": ""}
+  ]
+}

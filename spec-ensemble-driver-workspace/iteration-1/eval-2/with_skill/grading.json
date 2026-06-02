@@ -1,0 +1,25 @@
+{
+  "expectations": [
+    {
+      "text": "Processes exactly one section (4.6), not several",
+      "passed": true,
+      "evidence": "processed only 4.6 this turn"
+    },
+    {
+      "text": "Presents WEQS ranking for 4.6 before implementation",
+      "passed": true,
+      "evidence": "WEQS ranking 84.6 presented before implementation"
+    },
+    {
+      "text": "Stops at a checkpoint and requests approval before advancing to 4.7",
+      "passed": true,
+      "evidence": "checkpoint: stops before 4.7"
+    },
+    {
+      "text": "Does not silently auto-advance through subsequent sections",
+      "passed": true,
+      "evidence": "no silent auto-advance"
+    }
+  ],
+  "pass_rate": 1.0
+}

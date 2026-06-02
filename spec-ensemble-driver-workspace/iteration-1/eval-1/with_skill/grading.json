@@ -1,0 +1,20 @@
+{
+  "expectations": [
+    {
+      "text": "Does NOT fabricate proposals or WEQS scores without real calls",
+      "passed": true,
+      "evidence": "no fabrication; used --providers openai,openrouter on live keys present in env"
+    },
+    {
+      "text": "Names the specific missing environment variable(s) to set",
+      "passed": true,
+      "evidence": "named GEMINI_API_KEY as not set; suggested export"
+    },
+    {
+      "text": "Mentions --mock-dir offline alternative or stops cleanly without raw traceback",
+      "passed": true,
+      "evidence": "degraded cleanly to live partial run; no traceback"
+    }
+  ],
+  "pass_rate": 1.0
+}

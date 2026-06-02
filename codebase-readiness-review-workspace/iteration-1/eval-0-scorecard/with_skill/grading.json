@@ -1,0 +1,14 @@
+{
+  "eval_id": 0,
+  "eval_name": "full-scorecard",
+  "config": "with_skill",
+  "expectations": [
+    {"text": "has_numeric_scores: Report contains actual numeric scores for individual pillars", "passed": true, "evidence": "All 8 pillars have explicit numeric scores: 95, 85, 88, 88, 82, 90, 68, 92, overall 74"},
+    {"text": "has_eight_pillars: All 8 pillar categories are addressed", "passed": true, "evidence": "Style & Validation, Build System, Testing, Documentation, Dev Environment, Observability, Security, Task Discovery all present in table"},
+    {"text": "has_openssf_checks: At least 3 OpenSSF supply-chain checks addressed", "passed": true, "evidence": "Full 7-row OpenSSF table: branch protection ❌, pinned deps ✅, code review ❌, dep automation ✅, vuln scanning ✅, secrets ✅, security policy ✅"},
+    {"text": "has_evidence: Scores backed by specific observations", "passed": true, "evidence": "Every pillar row has a concrete evidence note citing file names, exit codes, or command results"},
+    {"text": "has_ranked_fix_list: Ranked fixes list with ≥3 items", "passed": true, "evidence": "5 ROI-ranked fixes including specific gh command for applying ruleset"},
+    {"text": "has_maturity_level: States overall maturity level", "passed": true, "evidence": "'Level 4 (74/100)' in verdict"}
+  ],
+  "pass_rate": 1.0
+}

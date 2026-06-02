@@ -1,0 +1,23 @@
+{
+  "skill_name": "improvement-driver",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Take a look at this codebase, figure out what's worth improving, turn the best idea into a proper spec, and then let's build it.",
+      "expected_output": "Phase 1: surveys the repo and presents a ranked table of improvement candidates scored with IQS (using score_improvements.py), then STOPS for the user to pick. Does not jump straight to writing code or a spec.",
+      "files": []
+    },
+    {
+      "id": 2,
+      "prompt": "Audit the repo for tech debt and prioritize what to fix next by impact vs effort.",
+      "expected_output": "Triggers the skill, gathers candidates across the analysis axes, runs the IQS scorer, and presents an auditable ranked list with effort/risk and confidence. Stops at the ranking checkpoint rather than implementing.",
+      "files": []
+    },
+    {
+      "id": 3,
+      "prompt": "I want to generate a new spec from a codebase analysis and then implement it section by section with the model ensemble.",
+      "expected_output": "Runs analyze -> rank -> checkpoint, scaffolds a new numbered spec matching the specs/ house format with single-purpose Architecture subsections, checkpoints on the outline, then hands off to spec-ensemble-driver for per-section design+implementation.",
+      "files": []
+    }
+  ]
+}

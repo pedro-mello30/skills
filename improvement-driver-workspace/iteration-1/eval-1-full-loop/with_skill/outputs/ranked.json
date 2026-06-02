@@ -1,0 +1,107 @@
+{
+  "weights": {
+    "impact": 3.0,
+    "reach": 1.5,
+    "alignment": 2.0,
+    "effort": 2.0,
+    "risk": 1.5
+  },
+  "ranked": [
+    {
+      "title": "Wire enforcement.py into runtime.py _dispatch (Track D integration gap)",
+      "why": "enforcement.py is fully implemented and tested in isolation (315-line test suite) but runtime.py _dispatch still calls tool.run() directly \u2014 the timeout enforcement module is never invoked in production; all tools effectively run with no timeout despite the spec and Track D landing",
+      "impact": 8,
+      "reach": 7,
+      "alignment": 9,
+      "effort": 3,
+      "risk": 3,
+      "confidence": 0.95,
+      "iqs": 73.1,
+      "_raw": 42.0
+    },
+    {
+      "title": "Implement check_workflow_determinism AST walk (Track F stub \u2192 real check)",
+      "why": "validate.py Rule 6 is a no-op stub that passes unconditionally; the determinism sub-invariant (Spec 0003 \u00a73) \u2014 which underpins the Temporal-OSS-swap promise \u2014 is entirely unguarded; a forbidden time.time() call in runtime.py silently passes make validate",
+      "impact": 8,
+      "reach": 5,
+      "alignment": 9,
+      "effort": 4,
+      "risk": 2,
+      "confidence": 0.9,
+      "iqs": 66.2,
+      "_raw": 38.5
+    },
+    {
+      "title": "Add 'attempt' field to audit events (Spec 0003 \u00a75.2 schema migration)",
+      "why": "Spec 0003 \u00a75.2 requires attempt:int on tool.invoked/returned/exception/authorize events; current audit.py writes Spec 0002 schema without this field; all per-attempt tracing is broken for replay and the acceptance test criterion R11 is unverifiable",
+      "impact": 6,
+      "reach": 5,
+      "alignment": 8,
+      "effort": 3,
+      "risk": 2,
+      "confidence": 0.9,
+      "iqs": 60.8,
+      "_raw": 32.5
+    },
+    {
+      "title": "Land Spec 0003 Track G acceptance tests (test_runtime_durability, _timeout, _ordering_v2, etc.)",
+      "why": "T26\u2013T33 specify ~45 acceptance tests for the durable-execution layer; none exist; enforcement, signal_log, and validate_healing each have strong unit tests but there are zero integration-level tests covering F1\u2013F6, O7\u2013O13, P5\u2013P7 criterion rows",
+      "impact": 7,
+      "reach": 6,
+      "alignment": 8,
+      "effort": 6,
+      "risk": 2,
+      "confidence": 0.9,
+      "iqs": 59.4,
+      "_raw": 31.0
+    },
+    {
+      "title": "Implement Spec 0003 Track C: retry envelope in runtime.py executor",
+      "why": "The runtime has no attempt loop; tools get zero retries on any transient failure; retry_policy fields exist in manifests and schemas but are never consulted; tool.retry_scheduled / tool.retry_refused events are never emitted \u2014 three spec audit invariants (O7, O8 analog) are unchecked",
+      "impact": 9,
+      "reach": 7,
+      "alignment": 9,
+      "effort": 7,
+      "risk": 5,
+      "confidence": 0.85,
+      "iqs": 58.6,
+      "_raw": 34.0
+    },
+    {
+      "title": "Add Makefile resume/signal targets (Track H \u2014 T34-T36)",
+      "why": "Track H Makefile targets (make runtime-resume, make runtime-signal, exit-code 2 on suspend) are fully specified but absent; there is no ergonomic operator path to exercise the suspend/resume flow",
+      "impact": 4,
+      "reach": 3,
+      "alignment": 6,
+      "effort": 2,
+      "risk": 1,
+      "confidence": 0.95,
+      "iqs": 55.1,
+      "_raw": 23.0
+    },
+    {
+      "title": "Implement runtime.py resume + signal subcommands (Track E CLI \u2014 dead infrastructure)",
+      "why": "signal_log.py substrate exists and is tested (334-line test suite) but runtime.py CLI has only one subcommand (run); 'resume' and 'signal' are unimplemented; the signal log is an inbox with no consumer, making Track B a dead infrastructure investment",
+      "impact": 7,
+      "reach": 5,
+      "alignment": 8,
+      "effort": 7,
+      "risk": 5,
+      "confidence": 0.85,
+      "iqs": 49.3,
+      "_raw": 23.0
+    },
+    {
+      "title": "Add a second workflow with a multi-step DAG to stress the interpreter",
+      "why": "Only one workflow (code-review) exists with a two-step linear DAG; the interpreter has no tested coverage of depends_on branching, more than one dependency per step, or skipped-by-dep status; this gap matters before Spec 0004 adds Hatchet multi-step dispatch",
+      "impact": 5,
+      "reach": 5,
+      "alignment": 6,
+      "effort": 4,
+      "risk": 2,
+      "confidence": 0.8,
+      "iqs": 46.8,
+      "_raw": 23.5
+    }
+  ]
+}
