@@ -230,7 +230,7 @@ def _write(args, result, final_weqs, rev_weqs):
     print(f"  RRF leader: {result['rrf']['leader']}", file=sys.stderr)
     if "refinement" in result:
         r = result["refinement"]
-        print(f"  refinement: leader={r['leader_weqs']} "
+        print(f"  refinement: leader={r.get('leader_weqs', final_weqs)} "
               f"revision={r.get('revision_weqs','-')} -> adopted {r['adopted']}",
               file=sys.stderr)
         print(f"    {r['reason']}", file=sys.stderr)
