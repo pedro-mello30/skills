@@ -1,0 +1,14 @@
+{
+  "eval_id": 2,
+  "eval_name": "security-audit",
+  "config": "without_skill",
+  "expectations": [
+    {"text": "checks_branch_protection: States whether main is protected and CI is a required check", "passed": true, "evidence": "Found branch protection active and detailed: 'deletion blocked, force-push blocked, 1 required approving review, both build and CodeQL required status checks'"},
+    {"text": "checks_sha_pins: Checks whether Actions uses: are pinned to commit SHAs", "passed": true, "evidence": "'All GitHub Actions are SHA-pinned with tag comments (e.g. actions/checkout@1af3b93b...)' — cited actual SHA"},
+    {"text": "checks_secrets: Mentions a secrets scan result", "passed": true, "evidence": "'No secrets or credentials found anywhere in source, history, or env files'"},
+    {"text": "checks_audit: Mentions npm audit result", "passed": true, "evidence": "'npm audit is completely clean (0 vulnerabilities across 189 deps)'"},
+    {"text": "checks_security_md: Mentions whether SECURITY.md exists", "passed": false, "evidence": "SECURITY.md is not explicitly mentioned in the report — findings focus on code-level and config checks"},
+    {"text": "concrete_not_advisory: Findings report observed state, not just recommendations", "passed": true, "evidence": "Detailed pass/fail table with specific evidence; found a real path traversal bug with file:line citation"}
+  ],
+  "pass_rate": 0.833
+}

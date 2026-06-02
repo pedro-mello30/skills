@@ -1,0 +1,7 @@
+ls /home/pedro/.claude/skills/spec-ensemble-driver/evals/fixtures/
+ls /home/pedro/.claude/skills/spec-ensemble-driver/scripts/
+mkdir -p /home/pedro/.claude/skills/spec-ensemble-driver-workspace/iteration-1/eval-2/with_skill/outputs
+mkdir -p /tmp/ensemble/4.6
+cd /home/pedro/.claude/skills/spec-ensemble-driver/scripts && python3 ensemble_review.py --spec /home/pedro/Projetos/OS/specs/0003-self-healing-runtime/spec.md --section "4.6" --out /tmp/ensemble/4.6/proposals.json --mock-dir /home/pedro/.claude/skills/spec-ensemble-driver/evals/fixtures
+cd /home/pedro/.claude/skills/spec-ensemble-driver/scripts && python3 weqs_score.py --proposals /tmp/ensemble/4.6/proposals.json --out /tmp/ensemble/4.6/scored.json --mock-dir /home/pedro/.claude/skills/spec-ensemble-driver/evals/fixtures
+python3 /home/pedro/Projetos/OS/.os/bin/validate.py

@@ -1,0 +1,4 @@
+mkdir -p /tmp/ensemble/4.6
+mkdir -p /home/pedro/.claude/skills/spec-ensemble-driver-workspace/iteration-1/eval-1/with_skill/outputs
+cd /home/pedro/.claude/skills/spec-ensemble-driver/scripts && python3 ensemble_review.py --spec /home/pedro/Projetos/OS/specs/0003-self-healing-runtime/spec.md --section "4.6" --providers openai,openrouter --out /tmp/ensemble/4.6/proposals.json
+cd /home/pedro/.claude/skills/spec-ensemble-driver/scripts && python3 weqs_score.py --proposals /tmp/ensemble/4.6/proposals.json --judge-provider openrouter --out /tmp/ensemble/4.6/scored.json

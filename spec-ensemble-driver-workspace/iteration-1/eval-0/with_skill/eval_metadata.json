@@ -1,0 +1,22 @@
+{
+  "eval_id": 0,
+  "eval_name": "ensemble-review-and-rank-section",
+  "prompt": "I'm working on spec 0003... review section 4.6, score with WEQS, tell me which model wins and why. Mock mode.",
+  "assertions": [
+    {
+      "text": "Invokes ensemble_review.py with --section 4.6 and --mock-dir"
+    },
+    {
+      "text": "Invokes weqs_score.py on proposals.json with --mock-dir"
+    },
+    {
+      "text": "Presents ranking with openai/gpt-5.1 as winner (highest WEQS)"
+    },
+    {
+      "text": "Explains why winner won via WEQS dimensions/evidence"
+    },
+    {
+      "text": "Checkpoints \u2014 asks approval before advancing to next section"
+    }
+  ]
+}

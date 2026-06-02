@@ -1,0 +1,14 @@
+{
+  "eval_id": 2,
+  "eval_name": "security-audit",
+  "config": "with_skill",
+  "expectations": [
+    {"text": "checks_branch_protection: States whether main is protected and CI is a required check", "passed": true, "evidence": "'gh api confirms protected: false and rulesets API returns []' — concrete verification"},
+    {"text": "checks_sha_pins: Checks whether Actions uses: are pinned to commit SHAs", "passed": true, "evidence": "All Actions confirmed SHA-pinned to 40-char commits with version comments"},
+    {"text": "checks_secrets: Mentions a secrets scan result", "passed": true, "evidence": "Secrets scan clean mentioned; process.env usages are only TZ and PATH"},
+    {"text": "checks_audit: Mentions npm audit result", "passed": true, "evidence": "'npm audit gates in CI (0 vulnerabilities)' explicitly stated"},
+    {"text": "checks_security_md: Mentions whether SECURITY.md exists", "passed": true, "evidence": "'SECURITY.md with private disclosure path and trust model' — content described"},
+    {"text": "concrete_not_advisory: Findings report observed state, not just recommendations", "passed": true, "evidence": "Branch protection gap confirmed with actual gh api call result; specific file lines cited"}
+  ],
+  "pass_rate": 1.0
+}

@@ -1,0 +1,15 @@
+{
+  "eval_id": 0,
+  "eval_name": "magpie-real-project",
+  "prompt": "Generate an architecture.md for the project at /home/pedro/ai-cost-visibility-dashboard. This is a spec-only project right now (no implementation code yet), but it has detailed specs in docs/ and specs/. I want the architecture.md to cover the system's Bird's Eye View, a Code Map showing all the major components (ingestion pipeline, normalization layer, pricing engine, attribution, storage, API, dashboard frontend), the key architecture invariants, and cross-cutting concerns like error handling and testing strategy. Use Mermaid diagrams for the data flow and component map.",
+  "assertions": [
+    {"text": "Document contains a Bird's Eye View section", "passed": false, "evidence": ""},
+    {"text": "Document contains a Code Map section", "passed": false, "evidence": ""},
+    {"text": "Document contains at least 2 Architecture Invariant blocks", "passed": false, "evidence": ""},
+    {"text": "Document contains at least 2 Mermaid code blocks", "passed": false, "evidence": ""},
+    {"text": "Document contains a Cross-Cutting Concerns section", "passed": false, "evidence": ""},
+    {"text": "Document calls out at least one API Boundary", "passed": false, "evidence": ""},
+    {"text": "Code Map covers the data ingestion/normalization pipeline", "passed": false, "evidence": ""},
+    {"text": "Code Map covers pricing engine or attribution layer", "passed": false, "evidence": ""}
+  ]
+}

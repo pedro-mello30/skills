@@ -1,0 +1,15 @@
+{
+  "eval_id": 1,
+  "eval_name": "fastapi-webhook-processor",
+  "prompt": "I'm building a Python FastAPI service that collects webhooks from Stripe, processes them through a validation pipeline, and stores enriched payment events in PostgreSQL. There's also a background worker for retrying failed events and a React dashboard for monitoring. The project structure is: src/api/ (FastAPI routes), src/processors/ (webhook validation + enrichment), src/storage/ (SQLAlchemy models + repos), src/workers/ (Celery tasks), and frontend/ (React app). Can you generate an architecture.md for this project? Include Mermaid diagrams and make sure to call out what each layer does NOT know about.",
+  "assertions": [
+    {"text": "Document contains a Bird's Eye View section", "passed": false, "evidence": ""},
+    {"text": "Document contains at least 2 Mermaid code blocks", "passed": false, "evidence": ""},
+    {"text": "Document contains Architecture Invariant blocks", "passed": false, "evidence": ""},
+    {"text": "Code Map covers the API/routes layer (src/api/)", "passed": false, "evidence": ""},
+    {"text": "Code Map covers the processors/validation layer", "passed": false, "evidence": ""},
+    {"text": "Code Map covers the storage layer", "passed": false, "evidence": ""},
+    {"text": "Code Map covers the background workers", "passed": false, "evidence": ""},
+    {"text": "Cross-cutting concerns covers error handling or retry logic", "passed": false, "evidence": ""}
+  ]
+}

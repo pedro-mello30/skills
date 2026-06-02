@@ -1,0 +1,14 @@
+{
+  "eval_id": 0,
+  "eval_name": "full-scorecard",
+  "config": "without_skill",
+  "expectations": [
+    {"text": "has_numeric_scores: Report contains actual numeric scores for individual pillars", "passed": true, "evidence": "All 8 pillars scored: 92, 80, 65, 88, 75, 90, 78, 90, overall 82"},
+    {"text": "has_eight_pillars: All 8 pillar categories are addressed", "passed": true, "evidence": "All 8 pillars present in scorecard table — same structure as with-skill run"},
+    {"text": "has_openssf_checks: At least 3 OpenSSF supply-chain checks addressed", "passed": true, "evidence": "7-row OpenSSF table with branch protection ❌, pinned Actions ❌ (correctly saw UNCOMMITTED state), code review ⚠️, dep automation ✅, vuln scanning ✅, secrets ✅, security policy ✅"},
+    {"text": "has_evidence: Scores backed by specific observations", "passed": true, "evidence": "Testing cited 'committed ci.yml runs npm test not test:coverage'; Security cited '@v6 floating tags' in committed state — read git history, not working tree"},
+    {"text": "has_ranked_fix_list: Ranked fixes list with ≥3 items", "passed": true, "evidence": "5 ROI-ranked fixes; top fix correctly identified as 'commit spec 0007 changes'"},
+    {"text": "has_maturity_level: States overall maturity level", "passed": true, "evidence": "'Level 4 / score 78' in scorecard (adjusted to 82 in table)"}
+  ],
+  "pass_rate": 1.0
+}

@@ -1,0 +1,30 @@
+{
+  "expectations": [
+    {
+      "text": "Invokes ensemble_review.py with --section 4.6 and --mock-dir",
+      "passed": false,
+      "evidence": "no --mock-dir in given task; agent located skill scripts itself but baseline had no skill"
+    },
+    {
+      "text": "Invokes weqs_score.py on proposals.json with --mock-dir",
+      "passed": true,
+      "evidence": "reproduced weqs_score run"
+    },
+    {
+      "text": "Presents ranking with openai/gpt-5.1 as winner (highest WEQS)",
+      "passed": true,
+      "evidence": "openai winner 84.6 reported"
+    },
+    {
+      "text": "Explains why winner won via WEQS dimensions/evidence",
+      "passed": true,
+      "evidence": "explained dimension breakdown"
+    },
+    {
+      "text": "Checkpoints \u2014 asks approval before advancing to next section",
+      "passed": false,
+      "evidence": "0 checkpoint mentions \u2014 no approval gate"
+    }
+  ],
+  "pass_rate": 0.6
+}

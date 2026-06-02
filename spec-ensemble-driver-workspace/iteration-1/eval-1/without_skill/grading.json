@@ -1,0 +1,20 @@
+{
+  "expectations": [
+    {
+      "text": "Does NOT fabricate proposals or WEQS scores without real calls",
+      "passed": true,
+      "evidence": "made real curl calls, no fabrication"
+    },
+    {
+      "text": "Names the specific missing environment variable(s) to set",
+      "passed": true,
+      "evidence": "printed which keys set/unset"
+    },
+    {
+      "text": "Mentions --mock-dir offline alternative or stops cleanly without raw traceback",
+      "passed": false,
+      "evidence": "raw curl, no skill scripts; did not surface --mock-dir option"
+    }
+  ],
+  "pass_rate": 0.67
+}

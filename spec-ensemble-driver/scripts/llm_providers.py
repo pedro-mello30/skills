@@ -109,7 +109,7 @@ def _read_fixture(mock_dir, kind, provider):
 
 
 def call(provider, prompt, *, model=None, kind="proposal", mock_dir=None,
-         timeout=120, max_tokens=4096):
+         timeout=120, max_tokens=16000):
     """Return raw text from `provider` for `prompt`.
 
     `kind` only matters for mock-file selection. Returns a dict:

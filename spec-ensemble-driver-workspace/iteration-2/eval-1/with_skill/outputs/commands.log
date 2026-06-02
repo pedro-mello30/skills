@@ -1,0 +1,3 @@
+mkdir -p /tmp/ensemble/4.6
+cd /home/pedro/.claude/skills/spec-ensemble-driver/scripts && env -u OPENAI_API_KEY -u GEMINI_API_KEY -u OPENROUTER_API_KEY WEQS_ENV_FILE=/dev/null python3 ensemble_review.py --spec /home/pedro/Projetos/OS/specs/0003-self-healing-runtime/spec.md --section "4.6" --out /tmp/ensemble/4.6/proposals.json
+mkdir -p /home/pedro/.claude/skills/spec-ensemble-driver-workspace/iteration-2/eval-1/with_skill/outputs

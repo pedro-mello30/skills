@@ -1,0 +1,9 @@
+echo "OPENAI: ${OPENAI_API_KEY:-(not set)}" && echo "GEMINI: ${GEMINI_API_KEY:-(not set)}" && echo "OPENROUTER: ${OPENROUTER_API_KEY:-(not set)}"
+ls /home/pedro/.claude/skills/spec-ensemble-driver-workspace/iteration-1/eval-1/without_skill/outputs/ 2>/dev/null || echo "directory missing"
+grep -n "4\.6" /home/pedro/Projetos/OS/specs/0003-self-healing-runtime/spec.md | head -20
+mkdir -p /home/pedro/.claude/skills/spec-ensemble-driver-workspace/iteration-1/eval-1/without_skill/outputs
+curl -s https://api.openai.com/v1/chat/completions -H "Content-Type: application/json" -H "Authorization: Bearer $OPENAI_API_KEY" -d '{"model":"gpt-4o","messages":[{"role":"user","content":"<§4.6 review prompt>"}],"temperature":0.3,"max_tokens":1500}' > /tmp/openai_response.json
+curl -s https://openrouter.ai/api/v1/chat/completions -H "Content-Type: application/json" -H "Authorization: Bearer $OPENROUTER_API_KEY" -H "HTTP-Referer: https://github.com/pedro/OS" -d '{"model":"google/gemini-2.0-flash-001","messages":[{"role":"user","content":"<§4.6 review prompt>"}],"temperature":0.3,"max_tokens":1500}' > /tmp/openrouter_response.json
+curl -s https://openrouter.ai/api/v1/chat/completions -H "Content-Type: application/json" -H "Authorization: Bearer $OPENROUTER_API_KEY" -H "HTTP-Referer: https://github.com/pedro/OS" -d '{"model":"mistralai/mistral-large","messages":[{"role":"user","content":"<§4.6 review prompt>"}],"temperature":0.3,"max_tokens":1500}' > /tmp/openrouter2_response.json
+cat /tmp/openrouter_response.json | jq -r '.choices[0].message.content'
+cat /tmp/openrouter2_response.json | jq -r '.choices[0].message.content'

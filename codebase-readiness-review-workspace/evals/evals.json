@@ -1,0 +1,89 @@
+{
+  "skill_name": "codebase-readiness-review",
+  "evals": [
+    {
+      "id": 0,
+      "prompt": "Review the quality and readiness of the codebase at /home/pedro/Projetos/_central. Give me a scorecard and tell me what the top fixes are.",
+      "expected_output": "Structured scorecard across 8 pillars with numeric scores and evidence, OpenSSF supply-chain checks, ranked fix list, and an overall maturity level.",
+      "files": [],
+      "assertions": [
+        {
+          "name": "has_numeric_scores",
+          "text": "Report contains actual numeric scores (e.g. '85' or '85/100' or '4/5') for individual pillars — not just qualitative labels."
+        },
+        {
+          "name": "has_eight_pillars",
+          "text": "All 8 pillar categories are addressed: Style/Validation, Build System, Testing, Documentation, Dev Environment, Observability, Security, Task Discovery."
+        },
+        {
+          "name": "has_openssf_checks",
+          "text": "Report addresses at least 3 OpenSSF supply-chain checks: branch protection, SHA pinning, secrets scan, audit gate, Dependabot."
+        },
+        {
+          "name": "has_evidence",
+          "text": "Scores are backed by specific observations — file names, command output, or concrete numbers — not just 'this looks good' prose."
+        },
+        {
+          "name": "has_ranked_fix_list",
+          "text": "A ranked or prioritized list of fixes/recommendations with at least 3 items is present."
+        },
+        {
+          "name": "has_maturity_level",
+          "text": "Report states an overall maturity level or equivalent summary score for the codebase."
+        }
+      ]
+    },
+    {
+      "id": 1,
+      "prompt": "Is this repo agent-ready? Run a readiness scorecard on /home/pedro/Projetos/_central and tell me where it sits on the maturity scale.",
+      "expected_output": "Maturity level rating (1-5) with pillar scores and the concrete evidence behind each score.",
+      "files": [],
+      "assertions": [
+        {
+          "name": "has_maturity_level",
+          "text": "Report explicitly states a maturity level on a 1-5 scale (or equivalent named levels)."
+        },
+        {
+          "name": "has_pillar_scores",
+          "text": "At least 5 distinct pillars are scored with numeric values or clear level indicators."
+        },
+        {
+          "name": "evidence_based",
+          "text": "At least 3 findings cite a specific file, command result, or observable fact as evidence."
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Do a security audit of /home/pedro/Projetos/_central — check for secrets, branch protection, pinned Actions, audit vulnerabilities, that kind of thing.",
+      "expected_output": "OpenSSF-style supply-chain pass/fail checks with concrete observations for each.",
+      "files": [],
+      "assertions": [
+        {
+          "name": "checks_branch_protection",
+          "text": "Report states whether main is branch-protected and whether CI is a required status check (pass or fail, not just 'you should check')."
+        },
+        {
+          "name": "checks_sha_pins",
+          "text": "Report checks whether GitHub Actions uses: lines are pinned to commit SHAs vs floating tags, and states the finding."
+        },
+        {
+          "name": "checks_secrets",
+          "text": "Report mentions a secrets scan or git grep result — states clean or found."
+        },
+        {
+          "name": "checks_audit",
+          "text": "Report mentions npm audit (or equivalent) result — states 0 vulnerabilities or lists found ones."
+        },
+        {
+          "name": "checks_security_md",
+          "text": "Report mentions whether SECURITY.md exists and what it contains."
+        },
+        {
+          "name": "concrete_not_advisory",
+          "text": "Findings report what IS the case (pass/fail/observation), not just 'you should consider checking this'."
+        }
+      ]
+    }
+  ]
+}

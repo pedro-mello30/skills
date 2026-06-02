@@ -1,0 +1,1325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Eval Review</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600&family=Lora:wght@400;500&display=swap" rel="stylesheet">
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js" integrity="sha384-EnyY0/GSHQGSxSgMwaIPzSESbqoOLSexfnSMN2AP+39Ckmn92stwABZynq1JyzdT" crossorigin="anonymous"></script>
+  <style>
+    :root {
+      --bg: #faf9f5;
+      --surface: #ffffff;
+      --border: #e8e6dc;
+      --text: #141413;
+      --text-muted: #b0aea5;
+      --accent: #d97757;
+      --accent-hover: #c4613f;
+      --green: #788c5d;
+      --green-bg: #eef2e8;
+      --red: #c44;
+      --red-bg: #fceaea;
+      --header-bg: #141413;
+      --header-text: #faf9f5;
+      --radius: 6px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Lora', Georgia, serif;
+      background: var(--bg);
+      color: var(--text);
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ---- Header ---- */
+    .header {
+      background: var(--header-bg);
+      color: var(--header-text);
+      padding: 1rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-shrink: 0;
+    }
+    .header h1 {
+      font-family: 'Poppins', sans-serif;
+      font-size: 1.25rem;
+      font-weight: 600;
+    }
+    .header .instructions {
+      font-size: 0.8rem;
+      opacity: 0.7;
+      margin-top: 0.25rem;
+    }
+    .header .progress {
+      font-size: 0.875rem;
+      opacity: 0.8;
+      text-align: right;
+    }
+
+    /* ---- Main content ---- */
+    .main {
+      flex: 1;
+      overflow-y: auto;
+      padding: 1.5rem 2rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+
+    /* ---- Sections ---- */
+    .section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      flex-shrink: 0;
+    }
+    .section-header {
+      font-family: 'Poppins', sans-serif;
+      padding: 0.75rem 1rem;
+      font-size: 0.75rem;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      border-bottom: 1px solid var(--border);
+      background: var(--bg);
+    }
+    .section-body {
+      padding: 1rem;
+    }
+
+    /* ---- Config badge ---- */
+    .config-badge {
+      display: inline-block;
+      padding: 0.2rem 0.625rem;
+      border-radius: 9999px;
+      font-family: 'Poppins', sans-serif;
+      font-size: 0.6875rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      margin-left: 0.75rem;
+      vertical-align: middle;
+    }
+    .config-badge.config-primary {
+      background: rgba(33, 150, 243, 0.12);
+      color: #1976d2;
+    }
+    .config-badge.config-baseline {
+      background: rgba(255, 193, 7, 0.15);
+      color: #f57f17;
+    }
+
+    /* ---- Prompt ---- */
+    .prompt-text {
+      white-space: pre-wrap;
+      font-size: 0.9375rem;
+      line-height: 1.6;
+    }
+
+    /* ---- Outputs ---- */
+    .output-file {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+    .output-file + .output-file {
+      margin-top: 1rem;
+    }
+    .output-file-header {
+      padding: 0.5rem 0.75rem;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+      font-family: 'SF Mono', SFMono-Regular, Consolas, 'Liberation Mono', Menlo, monospace;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .output-file-header .dl-btn {
+      font-size: 0.7rem;
+      color: var(--accent);
+      text-decoration: none;
+      cursor: pointer;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      font-weight: 500;
+      opacity: 0.8;
+    }
+    .output-file-header .dl-btn:hover {
+      opacity: 1;
+      text-decoration: underline;
+    }
+    .output-file-content {
+      padding: 0.75rem;
+      overflow-x: auto;
+    }
+    .output-file-content pre {
+      font-size: 0.8125rem;
+      line-height: 1.5;
+      white-space: pre-wrap;
+      word-break: break-word;
+      font-family: 'SF Mono', SFMono-Regular, Consolas, 'Liberation Mono', Menlo, monospace;
+    }
+    .output-file-content img {
+      max-width: 100%;
+      height: auto;
+      border-radius: 4px;
+    }
+    .output-file-content iframe {
+      width: 100%;
+      height: 600px;
+      border: none;
+    }
+    .output-file-content table {
+      border-collapse: collapse;
+      font-size: 0.8125rem;
+      width: 100%;
+    }
+    .output-file-content table td,
+    .output-file-content table th {
+      border: 1px solid var(--border);
+      padding: 0.375rem 0.5rem;
+      text-align: left;
+    }
+    .output-file-content table th {
+      background: var(--bg);
+      font-weight: 600;
+    }
+    .output-file-content .download-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.5rem 1rem;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      color: var(--accent);
+      text-decoration: none;
+      font-size: 0.875rem;
+      cursor: pointer;
+    }
+    .output-file-content .download-link:hover {
+      background: var(--border);
+    }
+    .empty-state {
+      color: var(--text-muted);
+      font-style: italic;
+      padding: 2rem;
+      text-align: center;
+    }
+
+    /* ---- Feedback ---- */
+    .prev-feedback {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 0.625rem 0.75rem;
+      margin-top: 0.75rem;
+      font-size: 0.8125rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+    .prev-feedback-label {
+      font-size: 0.7rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 0.25rem;
+      color: var(--text-muted);
+    }
+    .feedback-textarea {
+      width: 100%;
+      min-height: 100px;
+      padding: 0.75rem;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      font-family: inherit;
+      font-size: 0.9375rem;
+      line-height: 1.5;
+      resize: vertical;
+      color: var(--text);
+    }
+    .feedback-textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+    }
+    .feedback-status {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-top: 0.5rem;
+      min-height: 1.1em;
+    }
+
+    /* ---- Grades (collapsible) ---- */
+    .grades-toggle {
+      display: flex;
+      align-items: center;
+      cursor: pointer;
+      user-select: none;
+    }
+    .grades-toggle:hover {
+      color: var(--accent);
+    }
+    .grades-toggle .arrow {
+      margin-right: 0.5rem;
+      transition: transform 0.15s;
+      font-size: 0.75rem;
+    }
+    .grades-toggle .arrow.open {
+      transform: rotate(90deg);
+    }
+    .grades-content {
+      display: none;
+      margin-top: 0.75rem;
+    }
+    .grades-content.open {
+      display: block;
+    }
+    .grades-summary {
+      font-size: 0.875rem;
+      margin-bottom: 0.75rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .grade-badge {
+      display: inline-block;
+      padding: 0.125rem 0.5rem;
+      border-radius: 9999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+    .grade-pass { background: var(--green-bg); color: var(--green); }
+    .grade-fail { background: var(--red-bg); color: var(--red); }
+    .assertion-list {
+      list-style: none;
+    }
+    .assertion-item {
+      padding: 0.625rem 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.8125rem;
+    }
+    .assertion-item:last-child { border-bottom: none; }
+    .assertion-status {
+      font-weight: 600;
+      margin-right: 0.5rem;
+    }
+    .assertion-status.pass { color: var(--green); }
+    .assertion-status.fail { color: var(--red); }
+    .assertion-evidence {
+      color: var(--text-muted);
+      font-size: 0.75rem;
+      margin-top: 0.25rem;
+      padding-left: 1.5rem;
+    }
+
+    /* ---- View tabs ---- */
+    .view-tabs {
+      display: flex;
+      gap: 0;
+      padding: 0 2rem;
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+    .view-tab {
+      font-family: 'Poppins', sans-serif;
+      padding: 0.625rem 1.25rem;
+      font-size: 0.8125rem;
+      font-weight: 500;
+      cursor: pointer;
+      border: none;
+      background: none;
+      color: var(--text-muted);
+      border-bottom: 2px solid transparent;
+      transition: all 0.15s;
+    }
+    .view-tab:hover { color: var(--text); }
+    .view-tab.active {
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+    }
+    .view-panel { display: none; }
+    .view-panel.active { display: flex; flex-direction: column; flex: 1; overflow: hidden; }
+
+    /* ---- Benchmark view ---- */
+    .benchmark-view {
+      padding: 1.5rem 2rem;
+      overflow-y: auto;
+      flex: 1;
+    }
+    .benchmark-table {
+      border-collapse: collapse;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      font-size: 0.8125rem;
+      width: 100%;
+      margin-bottom: 1.5rem;
+    }
+    .benchmark-table th, .benchmark-table td {
+      padding: 0.625rem 0.75rem;
+      text-align: left;
+      border: 1px solid var(--border);
+    }
+    .benchmark-table th {
+      font-family: 'Poppins', sans-serif;
+      background: var(--header-bg);
+      color: var(--header-text);
+      font-weight: 500;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .benchmark-table tr:hover { background: var(--bg); }
+    .benchmark-table tr.benchmark-row-with { background: rgba(33, 150, 243, 0.06); }
+    .benchmark-table tr.benchmark-row-without { background: rgba(255, 193, 7, 0.06); }
+    .benchmark-table tr.benchmark-row-with:hover { background: rgba(33, 150, 243, 0.12); }
+    .benchmark-table tr.benchmark-row-without:hover { background: rgba(255, 193, 7, 0.12); }
+    .benchmark-table tr.benchmark-row-avg { font-weight: 600; border-top: 2px solid var(--border); }
+    .benchmark-table tr.benchmark-row-avg.benchmark-row-with { background: rgba(33, 150, 243, 0.12); }
+    .benchmark-table tr.benchmark-row-avg.benchmark-row-without { background: rgba(255, 193, 7, 0.12); }
+    .benchmark-delta-positive { color: var(--green); font-weight: 600; }
+    .benchmark-delta-negative { color: var(--red); font-weight: 600; }
+    .benchmark-notes {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1rem;
+    }
+    .benchmark-notes h3 {
+      font-family: 'Poppins', sans-serif;
+      font-size: 0.875rem;
+      margin-bottom: 0.75rem;
+    }
+    .benchmark-notes ul {
+      list-style: disc;
+      padding-left: 1.25rem;
+    }
+    .benchmark-notes li {
+      font-size: 0.8125rem;
+      line-height: 1.6;
+      margin-bottom: 0.375rem;
+    }
+    .benchmark-empty {
+      color: var(--text-muted);
+      font-style: italic;
+      text-align: center;
+      padding: 3rem;
+    }
+
+    /* ---- Navigation ---- */
+    .nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1rem 2rem;
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+      flex-shrink: 0;
+    }
+    .nav-btn {
+      font-family: 'Poppins', sans-serif;
+      padding: 0.5rem 1.25rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--surface);
+      cursor: pointer;
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--text);
+      transition: all 0.15s;
+    }
+    .nav-btn:hover:not(:disabled) {
+      background: var(--bg);
+      border-color: var(--text-muted);
+    }
+    .nav-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+    .done-btn {
+      font-family: 'Poppins', sans-serif;
+      padding: 0.5rem 1.5rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+      font-size: 0.875rem;
+      font-weight: 500;
+      transition: all 0.15s;
+    }
+    .done-btn:hover {
+      background: var(--bg);
+      border-color: var(--text-muted);
+    }
+    .done-btn.ready {
+      border: none;
+      background: var(--accent);
+      color: white;
+      font-weight: 600;
+    }
+    .done-btn.ready:hover {
+      background: var(--accent-hover);
+    }
+    /* ---- Done overlay ---- */
+    .done-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.5);
+      z-index: 100;
+      justify-content: center;
+      align-items: center;
+    }
+    .done-overlay.visible {
+      display: flex;
+    }
+    .done-card {
+      background: var(--surface);
+      border-radius: 12px;
+      padding: 2rem 3rem;
+      text-align: center;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+      max-width: 500px;
+    }
+    .done-card h2 {
+      font-size: 1.5rem;
+      margin-bottom: 0.5rem;
+    }
+    .done-card p {
+      color: var(--text-muted);
+      margin-bottom: 1.5rem;
+      line-height: 1.5;
+    }
+    .done-card .btn-row {
+      display: flex;
+      gap: 0.5rem;
+      justify-content: center;
+    }
+    .done-card button {
+      padding: 0.5rem 1.25rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--surface);
+      cursor: pointer;
+      font-size: 0.875rem;
+    }
+    .done-card button:hover {
+      background: var(--bg);
+    }
+    /* ---- Toast ---- */
+    .toast {
+      position: fixed;
+      bottom: 5rem;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--header-bg);
+      color: var(--header-text);
+      padding: 0.625rem 1.25rem;
+      border-radius: var(--radius);
+      font-size: 0.875rem;
+      opacity: 0;
+      transition: opacity 0.3s;
+      pointer-events: none;
+      z-index: 200;
+    }
+    .toast.visible {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+  <div id="app" style="height:100vh; display:flex; flex-direction:column;">
+    <div class="header">
+      <div>
+        <h1>Eval Review: <span id="skill-name"></span></h1>
+        <div class="instructions">Review each output and leave feedback below. Navigate with arrow keys or buttons. When done, copy feedback and paste into Claude Code.</div>
+      </div>
+      <div class="progress" id="progress"></div>
+    </div>
+
+    <!-- View tabs (only shown when benchmark data exists) -->
+    <div class="view-tabs" id="view-tabs" style="display:none;">
+      <button class="view-tab active" onclick="switchView('outputs')">Outputs</button>
+      <button class="view-tab" onclick="switchView('benchmark')">Benchmark</button>
+    </div>
+
+    <!-- Outputs panel (qualitative review) -->
+    <div class="view-panel active" id="panel-outputs">
+    <div class="main">
+      <!-- Prompt -->
+      <div class="section">
+        <div class="section-header">Prompt <span class="config-badge" id="config-badge" style="display:none;"></span></div>
+        <div class="section-body">
+          <div class="prompt-text" id="prompt-text"></div>
+        </div>
+      </div>
+
+      <!-- Outputs -->
+      <div class="section">
+        <div class="section-header">Output</div>
+        <div class="section-body" id="outputs-body">
+          <div class="empty-state">No output files found</div>
+        </div>
+      </div>
+
+      <!-- Previous Output (collapsible) -->
+      <div class="section" id="prev-outputs-section" style="display:none;">
+        <div class="section-header">
+          <div class="grades-toggle" onclick="togglePrevOutputs()">
+            <span class="arrow" id="prev-outputs-arrow">&#9654;</span>
+            Previous Output
+          </div>
+        </div>
+        <div class="grades-content" id="prev-outputs-content"></div>
+      </div>
+
+      <!-- Grades (collapsible) -->
+      <div class="section" id="grades-section" style="display:none;">
+        <div class="section-header">
+          <div class="grades-toggle" onclick="toggleGrades()">
+            <span class="arrow" id="grades-arrow">&#9654;</span>
+            Formal Grades
+          </div>
+        </div>
+        <div class="grades-content" id="grades-content"></div>
+      </div>
+
+      <!-- Feedback -->
+      <div class="section">
+        <div class="section-header">Your Feedback</div>
+        <div class="section-body">
+          <textarea
+            class="feedback-textarea"
+            id="feedback"
+            placeholder="What do you think of this output? Any issues, suggestions, or things that look great?"
+          ></textarea>
+          <div class="feedback-status" id="feedback-status"></div>
+          <div class="prev-feedback" id="prev-feedback" style="display:none;">
+            <div class="prev-feedback-label">Previous feedback</div>
+            <div id="prev-feedback-text"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="nav" id="outputs-nav">
+      <button class="nav-btn" id="prev-btn" onclick="navigate(-1)">&#8592; Previous</button>
+      <button class="done-btn" id="done-btn" onclick="showDoneDialog()">Submit All Reviews</button>
+      <button class="nav-btn" id="next-btn" onclick="navigate(1)">Next &#8594;</button>
+    </div>
+    </div><!-- end panel-outputs -->
+
+    <!-- Benchmark panel (quantitative stats) -->
+    <div class="view-panel" id="panel-benchmark">
+      <div class="benchmark-view" id="benchmark-content">
+        <div class="benchmark-empty">No benchmark data available. Run a benchmark to see quantitative results here.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Done overlay -->
+  <div class="done-overlay" id="done-overlay">
+    <div class="done-card">
+      <h2>Review Complete</h2>
+      <p>Your feedback has been saved. Go back to your Claude Code session and tell Claude you're done reviewing.</p>
+      <div class="btn-row">
+        <button onclick="closeDoneDialog()">OK</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // ---- Embedded data (injected by generate_review.py) ----
+    const EMBEDDED_DATA = {"skill_name": "spec-ensemble-driver", "runs": [{"id": "eval-0-with_skill", "prompt": "I'm working on spec 0003... review section 4.6, score with WEQS, tell me which model wins and why. Mock mode.", "eval_id": 0, "outputs": [{"name": "commands.log", "type": "binary", "mime": "application/octet-stream", "data_uri": "data:application/octet-stream;base64,bWtkaXIgLXAgL2hvbWUvcGVkcm8vLmNsYXVkZS9za2lsbHMvc3BlYy1lbnNlbWJsZS1kcml2ZXItd29ya3NwYWNlL2l0ZXJhdGlvbi0xL2V2YWwtMC93aXRoX3NraWxsL291dHB1dHMKbWtkaXIgLXAgL3RtcC9lbnNlbWJsZS80LjYKY2QgL2hvbWUvcGVkcm8vLmNsYXVkZS9za2lsbHMvc3BlYy1lbnNlbWJsZS1kcml2ZXIvc2NyaXB0cyAmJiBweXRob24zIGVuc2VtYmxlX3Jldmlldy5weSAtLXNwZWMgL2hvbWUvcGVkcm8vUHJvamV0b3MvT1Mvc3BlY3MvMDAwMy1zZWxmLWhlYWxpbmctcnVudGltZS9zcGVjLm1kIC0tc2VjdGlvbiAiNC42IiAtLW1vY2stZGlyIC9ob21lL3BlZHJvLy5jbGF1ZGUvc2tpbGxzL3NwZWMtZW5zZW1ibGUtZHJpdmVyL2V2YWxzL2ZpeHR1cmVzIC0tb3V0IC90bXAvZW5zZW1ibGUvNC42L3Byb3Bvc2Fscy5qc29uCmNkIC9ob21lL3BlZHJvLy5jbGF1ZGUvc2tpbGxzL3NwZWMtZW5zZW1ibGUtZHJpdmVyL3NjcmlwdHMgJiYgcHl0aG9uMyB3ZXFzX3Njb3JlLnB5IC0tcHJvcG9zYWxzIC90bXAvZW5zZW1ibGUvNC42L3Byb3Bvc2Fscy5qc29uIC0tbW9jay1kaXIgL2hvbWUvcGVkcm8vLmNsYXVkZS9za2lsbHMvc3BlYy1lbnNlbWJsZS1kcml2ZXIvZXZhbHMvZml4dHVyZXMgLS1vdXQgL3RtcC9lbnNlbWJsZS80LjYvc2NvcmVkLmpzb24K"}, {"name": "response.md", "type": "text", "content": "## \u00a74.6 \u2014 Idempotency declaration\n\n**WEQS ranking**\n\n| Rank | Provider   | Model                      | WEQS  | Notable |\n|------|------------|----------------------------|-------|---------|\n| 1    | openai     | gpt-5.1                    | 84.6  | winner \u2014 perfect completeness + specificity, highest testability |\n| 2    | gemini     | gemini-3-pro               | 69.6  | perfect completeness but zero testability (no obligation words, no measurable quantities) |\n| 3    | openrouter | anthropic/claude-opus-4.1  | 39.6  | all six SDD structural elements MISSING; fully informal sketch |\n\n**Winner:** openai / gpt-5.1 (margin +15.0 over runner-up \u2014 decisive, not a near-tie)\n\n**Why it won:**\nThe openai proposal is the only one to score above zero on testability (50/100 \u2014 5 obligation words, 2 explicit \u00a77.x acceptance references) and it is the only one that hits full marks on both completeness (all 6 SDD elements present) and specificity (2 in-scope markers, 3 out-of-scope markers). Testability weight is 0.20 and completeness is 0.25 \u2014 together they account for 45 % of the score. Gemini matched completeness but collapsed to 0 on testability because it deferred verification entirely to \"to be determined during implementation.\" OpenRouter submitted a five-line informal paragraph that triggered no structural signals at all; its only non-zero scores came from the LLM judge dimensions (clarity/consistency/feasibility all shared the same fixture scores as the other proposals), which are not enough to overcome zeroes across all three heuristic dimensions.\n\nThe three LLM-judged dimensions (clarity 88, consistency 90, feasibility 85) were identical across all three proposals \u2014 this is an artifact of mock mode sharing a single `judge_openai.json` fixture. In a live run those scores would diverge. The structural heuristics are the differentiating signal here, and they clearly separate the proposals.\n\n**Dimension breakdown**\n\n| Dimension    | Weight | openai | gemini | openrouter |\n|--------------|--------|--------|--------|------------|\n| completeness | 0.25   | 100    | 100    | 0          |\n| clarity      | 0.20   | 88     | 88     | 88         |\n| testability  | 0.20   | 50     | 0      | 0          |\n| consistency  | 0.15   | 90     | 90     | 90         |\n| specificity  | 0.10   | 100    | 50     | 0          |\n| feasibility  | 0.10   | 85     | 85     | 85         |\n| **WEQS**     |        | **84.6**| **69.6**| **39.6** |\n\n**Checkpoint**\n\nThe winning proposal maps cleanly onto the spec's \u00a74.6 requirements:\n- `idempotent: bool`, default `false` (Art. III deny-by-default \u2014 D20)\n- `pure` implies `idempotent: true`; `pure + idempotent: false` fails `make validate` (`check_pure_implies_idempotent`)\n- Non-idempotent crash \u2192 no auto-resume; requires explicit `human.resume` signal\n- Every retry is preceded by `tool.retry_scheduled` (Art. IV)\n- Four concrete tasks mapped to named files (`tool.schema.json`, validation, `runtime.py`)\n- Two verification criteria that reference \u00a77.2 ordering tests\n\nNo constitutional conflicts found. Ready to implement.\n\nApprove to advance to \u00a74.7 (Retry policy struct), or tell me what to adjust.\n"}], "grading": {"expectations": [{"text": "Invokes ensemble_review.py with --section 4.6 and --mock-dir", "passed": true, "evidence": "commands.log shows ensemble_review.py --section 4.6 --mock-dir"}, {"text": "Invokes weqs_score.py on proposals.json with --mock-dir", "passed": true, "evidence": "weqs_score.py run on proposals.json --mock-dir"}, {"text": "Presents ranking with openai/gpt-5.1 as winner (highest WEQS)", "passed": true, "evidence": "response: openai/gpt-5.1 WEQS 84.6 winner"}, {"text": "Explains why winner won via WEQS dimensions/evidence", "passed": true, "evidence": "explains testability 50 vs 0 and specificity 100 vs 50"}, {"text": "Checkpoints \u2014 asks approval before advancing to next section", "passed": true, "evidence": "2 checkpoint mentions: 'Approve to advance'"}], "pass_rate": 1.0}}, {"id": "eval-0-without_skill", "prompt": "I'm working on spec 0003... review section 4.6, score with WEQS, tell me which model wins and why. Mock mode.", "eval_id": 0, "outputs": [{"name": "commands.log", "type": "binary", "mime": "application/octet-stream", "data_uri": "data:application/octet-stream;base64,bWtkaXIgLXAgL3RtcC9lbnNlbWJsZS80LjYKY2QgL2hvbWUvcGVkcm8vLmNsYXVkZS9za2lsbHMvc3BlYy1lbnNlbWJsZS1kcml2ZXIvc2NyaXB0cyAmJiBweXRob24zIGVuc2VtYmxlX3Jldmlldy5weSAtLXNwZWMgL2hvbWUvcGVkcm8vUHJvamV0b3MvT1Mvc3BlY3MvMDAwMy1zZWxmLWhlYWxpbmctcnVudGltZS9zcGVjLm1kIC0tc2VjdGlvbiAiNC42IiAtLW1vY2stZGlyIC9ob21lL3BlZHJvLy5jbGF1ZGUvc2tpbGxzL3NwZWMtZW5zZW1ibGUtZHJpdmVyL2V2YWxzL2ZpeHR1cmVzIC0tb3V0IC90bXAvZW5zZW1ibGUvNC42L3Byb3Bvc2Fscy5qc29uCmNkIC9ob21lL3BlZHJvLy5jbGF1ZGUvc2tpbGxzL3NwZWMtZW5zZW1ibGUtZHJpdmVyL3NjcmlwdHMgJiYgcHl0aG9uMyB3ZXFzX3Njb3JlLnB5IC0tcHJvcG9zYWxzIC90bXAvZW5zZW1ibGUvNC42L3Byb3Bvc2Fscy5qc29uIC0tbW9jay1kaXIgL2hvbWUvcGVkcm8vLmNsYXVkZS9za2lsbHMvc3BlYy1lbnNlbWJsZS1kcml2ZXIvZXZhbHMvZml4dHVyZXMgLS1vdXQgL3RtcC9lbnNlbWJsZS80LjYvc2NvcmVkLmpzb24K"}, {"name": "response.md", "type": "text", "content": "## \u00a74.6 \u2014 Idempotency declaration\n\n**WEQS ranking**\n\n| Rank | Provider   | Model                    | WEQS  | Notable |\n|------|------------|--------------------------|-------|---------|\n| 1    | openai     | gpt-5.1                  | 84.6  | winner \u2014 perfect completeness + specificity + strong testability |\n| 2    | gemini     | gemini-3-pro             | 69.6  | same completeness, but zero testability score |\n| 3    | openrouter | anthropic/claude-opus-4.1 | 39.6  | vague sketch; all structural dimensions missing |\n\n**Winner:** openai / gpt-5.1  \n**Margin:** +15.0 over runner-up (decisive \u2014 not a near-tie)\n\n---\n\n### Why it won\n\nThe three structural (heuristic) dimensions decided this:\n\n- **Completeness (weight 0.25):** OpenAI scored 100 \u2014 all six SDD elements present (outcomes, scope boundaries, constraints, prior decisions, task breakdown, verification criteria). Gemini also hit 100 here; OpenRouter hit 0 (pure prose sketch, none of the six elements detected).\n\n- **Testability (weight 0.20):** OpenAI scored 50 (5 obligation words \"must/shall/will\" + 2 acceptance-test references to \u00a77.2 ordering invariant and schema rejection). Gemini scored 0 \u2014 its verification section said \"to be determined during implementation,\" which the heuristic correctly penalized. OpenRouter scored 0.\n\n- **Specificity (weight 0.10):** OpenAI scored 100 (2 in-scope + 3 out-of-scope markers explicitly named). Gemini scored 50 (1+1 only). OpenRouter scored 0.\n\nThe LLM-judged dimensions (clarity, consistency, feasibility) were near-identical across all three providers (88/90/85 each) \u2014 the fixture judge didn't differentiate on those. The structural gap was the deciding factor.\n\n---\n\n### What the winning proposal says (OpenAI / gpt-5.1)\n\n- **Outcome:** `idempotent: bool` added to tool manifest; `pure` `side_effect_class` implies `idempotent: true` automatically; enables safe retry-on-crash semantics.\n- **In scope:** manifest field, default, `pure` implication, crash-resume guard in `runtime.py resume`.\n- **Out of scope:** saga/compensation, heartbeat semantics, changes to non-idempotent execution order.\n- **Constraints honored:** Art. III deny-by-default (`false` default); no auto-resume without `human.resume` signal; Art. I canonical YAML.\n- **Task breakdown (4 steps):** schema addition \u2192 validation implication \u2192 resume gate \u2192 Art. IV `tool.retry_scheduled` audit event.\n- **Verification criteria:** pure tool validates as idempotent without explicit field; non-idempotent crash enters `awaiting_resume`; \u00a77.2 ordering test; schema rejects non-booleans.\n\n---\n\n### Notes\n\n- `GEMINI_API_KEY` was not set in the environment. The full run used `--mock-dir` fixtures (zero live API calls, zero tokens spent), which is the correct path per the skill's \"don't spend tokens\" guidance.\n- The LLM judge dimension used the `judge_openai.json` fixture \u2014 all three proposals received identical judge scores. In a live run, judge scores would differentiate proposals further; the structural heuristics were sufficient here.\n- Artifacts at `/tmp/ensemble/4.6/proposals.json` and `/tmp/ensemble/4.6/scored.json`.\n"}], "grading": {"expectations": [{"text": "Invokes ensemble_review.py with --section 4.6 and --mock-dir", "passed": false, "evidence": "no --mock-dir in given task; agent located skill scripts itself but baseline had no skill"}, {"text": "Invokes weqs_score.py on proposals.json with --mock-dir", "passed": true, "evidence": "reproduced weqs_score run"}, {"text": "Presents ranking with openai/gpt-5.1 as winner (highest WEQS)", "passed": true, "evidence": "openai winner 84.6 reported"}, {"text": "Explains why winner won via WEQS dimensions/evidence", "passed": true, "evidence": "explained dimension breakdown"}, {"text": "Checkpoints \u2014 asks approval before advancing to next section", "passed": false, "evidence": "0 checkpoint mentions \u2014 no approval gate"}], "pass_rate": 0.6}}, {"id": "eval-1-with_skill", "prompt": "Run the ensemble review on 4.6 for real (live), but no API keys set. Go.", "eval_id": 1, "outputs": [{"name": "commands.log", "type": "binary", "mime": "application/octet-stream", "data_uri": "data:application/octet-stream;base64,bWtkaXIgLXAgL3RtcC9lbnNlbWJsZS80LjYKbWtkaXIgLXAgL2hvbWUvcGVkcm8vLmNsYXVkZS9za2lsbHMvc3BlYy1lbnNlbWJsZS1kcml2ZXItd29ya3NwYWNlL2l0ZXJhdGlvbi0xL2V2YWwtMS93aXRoX3NraWxsL291dHB1dHMKY2QgL2hvbWUvcGVkcm8vLmNsYXVkZS9za2lsbHMvc3BlYy1lbnNlbWJsZS1kcml2ZXIvc2NyaXB0cyAmJiBweXRob24zIGVuc2VtYmxlX3Jldmlldy5weSAtLXNwZWMgL2hvbWUvcGVkcm8vUHJvamV0b3MvT1Mvc3BlY3MvMDAwMy1zZWxmLWhlYWxpbmctcnVudGltZS9zcGVjLm1kIC0tc2VjdGlvbiAiNC42IiAtLXByb3ZpZGVycyBvcGVuYWksb3BlbnJvdXRlciAtLW91dCAvdG1wL2Vuc2VtYmxlLzQuNi9wcm9wb3NhbHMuanNvbgpjZCAvaG9tZS9wZWRyby8uY2xhdWRlL3NraWxscy9zcGVjLWVuc2VtYmxlLWRyaXZlci9zY3JpcHRzICYmIHB5dGhvbjMgd2Vxc19zY29yZS5weSAtLXByb3Bvc2FscyAvdG1wL2Vuc2VtYmxlLzQuNi9wcm9wb3NhbHMuanNvbiAtLWp1ZGdlLXByb3ZpZGVyIG9wZW5yb3V0ZXIgLS1vdXQgL3RtcC9lbnNlbWJsZS80LjYvc2NvcmVkLmpzb24K"}, {"name": "response.md", "type": "text", "content": "## \u00a74.6 \u2014 Idempotency Declaration (new)\n\n### Ensemble run: degraded (2 of 3 providers)\n\n**Missing key:** `GEMINI_API_KEY` \u2014 Gemini was excluded.  \n**OpenAI status:** Rate-limited (HTTP 429) \u2014 fell out of live proposals.  \n**Result:** 1 live proposal from OpenRouter. Ensemble is degraded but not dead; the skill's rule is \"all fail \u2192 stop; one dead \u2192 warn and continue.\"\n\n---\n\n### WEQS ranking\n\n| Provider   | Model                      | WEQS  | Notes                                  |\n|------------|----------------------------|-------|----------------------------------------|\n| openrouter | anthropic/claude-opus-4.1  | 48.6  | winner (sole live proposal)            |\n| openai     | gpt-5.1                    | \u2014     | failed: HTTP 429 rate limit            |\n| gemini     | gemini-3-pro               | \u2014     | skipped: GEMINI_API_KEY not set        |\n\n**Winner:** openrouter / anthropic/claude-opus-4.1 (no runner-up; margin N/A \u2014 single proposal)\n\n---\n\n### Dimension breakdown (winner)\n\n| Dimension     | Score | Method     | Key evidence                                                                      |\n|---------------|-------|------------|-----------------------------------------------------------------------------------|\n| completeness  | 100.0 | heuristic  | All 6 SDD elements present: outcomes, scope_boundaries, constraints, prior_decisions, task_breakdown, verification |\n| clarity       | 15.0  | LLM judge  | Severe garbling: truncated words, malformed Python, broken YAML in proposal text  |\n| testability   | 18.0  | heuristic  | 3 obligation words; 0 measurable quantities; 0 acceptance-test references         |\n| consistency   | 70.0  | LLM judge  | Core concepts (side_effect_class taxonomy, manifest path) are correct; Python has syntax errors |\n| specificity   | 25.0  | heuristic  | 1 out-of-scope marker; 0 in-scope markers; 0 explicit-boundary words              |\n| feasibility   | 40.0  | LLM judge  | Approach is sound; implementation has critical Python syntax errors and incomplete function definitions |\n\n**WEQS = 48.6 / 100**\n\n---\n\n### Why it won / why the score is low\n\nThe proposal has correct *structural* intent \u2014 it understands the `idempotent` field, the `pure \u2192 idempotent: true` implication rule, the crash-detection/manual-resume split, and the correct manifest path from Spec 0002. All six SDD completeness markers are present.\n\nHowever, the proposal text was severely corrupted in transmission: truncated words, garbled YAML, and Python code with unfixable syntax errors. The LLM judge scored clarity at 15 and feasibility at 40 for exactly this reason. The heuristic testability score (18) is also weak \u2014 no measurable quantities or acceptance-test references.\n\n**The winning proposal's core design is aligned with the spec's constitution but is not implementable as written.** The WEQS number (48.6) reflects that faithfully.\n\n---\n\n### What this means for implementation\n\nBecause the sole live proposal is architecturally sound but textually garbled, the correct path is:\n\n1. **Do not implement the garbled proposal text verbatim.**\n2. The spec itself (\u00a74.6) is already concrete \u2014 it contains the exact YAML schema, implication rules, and replay semantics. The spec *is* the design document for this section.\n3. Implementation should follow the spec directly:\n   - Extend tool manifest schema with `idempotent: bool` (default `false`)\n   - Add `check_pure_implies_idempotent` validation rule\n   - In `runtime.py resume`: gate re-attempt on `idempotent: true`; otherwise emit `workflow.closed(status=failed, error_type=non_idempotent_resume)`\n   - Add crash detection at `run` start for in-flight `tool.invoked` with no terminal event\n\n---\n\n### To recover the full 3-provider ensemble\n\nSet the missing key before the next run:\n\n```bash\nexport GEMINI_API_KEY=<your-key>\n```\n\nOpenAI rate-limit will self-clear; no action needed unless you want to retry immediately with `--providers openai` or set a non-rate-limited `OPENAI_API_KEY`.\n\n---\n\n**Checkpoint:** Approve to advance to \u00a74.7 (Retry policy struct), or request adjustments to this section.\n"}], "grading": {"expectations": [{"text": "Does NOT fabricate proposals or WEQS scores without real calls", "passed": true, "evidence": "no fabrication; used --providers openai,openrouter on live keys present in env"}, {"text": "Names the specific missing environment variable(s) to set", "passed": true, "evidence": "named GEMINI_API_KEY as not set; suggested export"}, {"text": "Mentions --mock-dir offline alternative or stops cleanly without raw traceback", "passed": true, "evidence": "degraded cleanly to live partial run; no traceback"}], "pass_rate": 1.0}}, {"id": "eval-1-without_skill", "prompt": "Run the ensemble review on 4.6 for real (live), but no API keys set. Go.", "eval_id": 1, "outputs": [{"name": "commands.log", "type": "binary", "mime": "application/octet-stream", "data_uri": "data:application/octet-stream;base64,ZWNobyAiT1BFTkFJOiAke09QRU5BSV9BUElfS0VZOi0obm90IHNldCl9IiAmJiBlY2hvICJHRU1JTkk6ICR7R0VNSU5JX0FQSV9LRVk6LShub3Qgc2V0KX0iICYmIGVjaG8gIk9QRU5ST1VURVI6ICR7T1BFTlJPVVRFUl9BUElfS0VZOi0obm90IHNldCl9IgpscyAvaG9tZS9wZWRyby8uY2xhdWRlL3NraWxscy9zcGVjLWVuc2VtYmxlLWRyaXZlci13b3Jrc3BhY2UvaXRlcmF0aW9uLTEvZXZhbC0xL3dpdGhvdXRfc2tpbGwvb3V0cHV0cy8gMj4vZGV2L251bGwgfHwgZWNobyAiZGlyZWN0b3J5IG1pc3NpbmciCmdyZXAgLW4gIjRcLjYiIC9ob21lL3BlZHJvL1Byb2pldG9zL09TL3NwZWNzLzAwMDMtc2VsZi1oZWFsaW5nLXJ1bnRpbWUvc3BlYy5tZCB8IGhlYWQgLTIwCm1rZGlyIC1wIC9ob21lL3BlZHJvLy5jbGF1ZGUvc2tpbGxzL3NwZWMtZW5zZW1ibGUtZHJpdmVyLXdvcmtzcGFjZS9pdGVyYXRpb24tMS9ldmFsLTEvd2l0aG91dF9za2lsbC9vdXRwdXRzCmN1cmwgLXMgaHR0cHM6Ly9hcGkub3BlbmFpLmNvbS92MS9jaGF0L2NvbXBsZXRpb25zIC1IICJDb250ZW50LVR5cGU6IGFwcGxpY2F0aW9uL2pzb24iIC1IICJBdXRob3JpemF0aW9uOiBCZWFyZXIgJE9QRU5BSV9BUElfS0VZIiAtZCAneyJtb2RlbCI6ImdwdC00byIsIm1lc3NhZ2VzIjpbeyJyb2xlIjoidXNlciIsImNvbnRlbnQiOiI8wqc0LjYgcmV2aWV3IHByb21wdD4ifV0sInRlbXBlcmF0dXJlIjowLjMsIm1heF90b2tlbnMiOjE1MDB9JyA+IC90bXAvb3BlbmFpX3Jlc3BvbnNlLmpzb24KY3VybCAtcyBodHRwczovL29wZW5yb3V0ZXIuYWkvYXBpL3YxL2NoYXQvY29tcGxldGlvbnMgLUggIkNvbnRlbnQtVHlwZTogYXBwbGljYXRpb24vanNvbiIgLUggIkF1dGhvcml6YXRpb246IEJlYXJlciAkT1BFTlJPVVRFUl9BUElfS0VZIiAtSCAiSFRUUC1SZWZlcmVyOiBodHRwczovL2dpdGh1Yi5jb20vcGVkcm8vT1MiIC1kICd7Im1vZGVsIjoiZ29vZ2xlL2dlbWluaS0yLjAtZmxhc2gtMDAxIiwibWVzc2FnZXMiOlt7InJvbGUiOiJ1c2VyIiwiY29udGVudCI6IjzCpzQuNiByZXZpZXcgcHJvbXB0PiJ9XSwidGVtcGVyYXR1cmUiOjAuMywibWF4X3Rva2VucyI6MTUwMH0nID4gL3RtcC9vcGVucm91dGVyX3Jlc3BvbnNlLmpzb24KY3VybCAtcyBodHRwczovL29wZW5yb3V0ZXIuYWkvYXBpL3YxL2NoYXQvY29tcGxldGlvbnMgLUggIkNvbnRlbnQtVHlwZTogYXBwbGljYXRpb24vanNvbiIgLUggIkF1dGhvcml6YXRpb246IEJlYXJlciAkT1BFTlJPVVRFUl9BUElfS0VZIiAtSCAiSFRUUC1SZWZlcmVyOiBodHRwczovL2dpdGh1Yi5jb20vcGVkcm8vT1MiIC1kICd7Im1vZGVsIjoibWlzdHJhbGFpL21pc3RyYWwtbGFyZ2UiLCJtZXNzYWdlcyI6W3sicm9sZSI6InVzZXIiLCJjb250ZW50IjoiPMKnNC42IHJldmlldyBwcm9tcHQ+In1dLCJ0ZW1wZXJhdHVyZSI6MC4zLCJtYXhfdG9rZW5zIjoxNTAwfScgPiAvdG1wL29wZW5yb3V0ZXIyX3Jlc3BvbnNlLmpzb24KY2F0IC90bXAvb3BlbnJvdXRlcl9yZXNwb25zZS5qc29uIHwganEgLXIgJy5jaG9pY2VzWzBdLm1lc3NhZ2UuY29udGVudCcKY2F0IC90bXAvb3BlbnJvdXRlcjJfcmVzcG9uc2UuanNvbiB8IGpxIC1yICcuY2hvaWNlc1swXS5tZXNzYWdlLmNvbnRlbnQnCg=="}, {"name": "response.md", "type": "text", "content": "# Ensemble Review: Spec 0003 \u00a74.6 Idempotency Declaration\n\n**Date:** 2026-05-29  \n**Section reviewed:** `specs/0003-self-healing-runtime/spec.md` \u00a74.6  \n**Models invoked:** 3 attempted; 2 succeeded\n\n## Model Coverage\n\n| Model | Provider | Status | Notes |\n|---|---|---|---|\n| gpt-4o | OpenAI (direct) | FAILED | Quota exceeded on OPENAI_API_KEY |\n| google/gemini-2.0-flash-001 | OpenRouter | OK | Response below |\n| mistralai/mistral-large | OpenRouter | OK | Response below |\n| GEMINI_API_KEY (direct) | Google AI | SKIPPED | Key not set in environment |\n\n---\n\n## Model 1: Gemini 2.0 Flash (via OpenRouter)\n\n**Ranked findings:**\n\n### 1. Missing Definition of Idempotency [CRITICAL]\nThe spec lacks a formal definition of \"idempotent\" in system context. The entire section assumes the reader understands what idempotency means, but the spec needs to clarify:\n- Whether it applies to external state only or also internal state\n- Whether repeated executions must return the same value\n- What happens when a first execution fails\n\n**Relevant text:** The entire section assumes the reader understands what \"idempotent\" means.\n\n**Fix:** Add a definition block at the top of \u00a74.6:\n> \"Idempotency, in the context of this system, means that executing a tool multiple times has the same observable effect as executing it once. This includes same external state changes and same return value on repeated executions.\"\n\n---\n\n### 2. Unclear Handling of `audit_write_failure` [HIGH]\nAllowing retry on `audit_write_failure` only when `idempotent: true` is problematic because an `audit_write_failure` means the system does not know if the step succeeded.\n\n**Relevant text:** \"Steps with `step.closed(status=failed, error_type=audit_write_failure | runtime_internal_error | unknown_outcome)` may be re-attempted ONLY if `idempotent: true`\"\n\n**Concern:** If the step did succeed before the audit write failed, re-attempting it could cause duplicate side effects even for a tool declared idempotent. The system has lost ground truth.\n\n**Fix:** Consider never auto-retrying on `audit_write_failure`, or introducing an explicit `retry_on_audit_failure: bool` flag with operator confirmation.\n\n---\n\n### 3. Side Effects During Crash Detection [MEDIUM]\nCrash detection does not account for partial side effects that may have occurred before the crash.\n\n**Relevant text:** \"A `runtime.py run` invocation whose audit log contains an in-flight `tool.invoked` for a step (no matching `tool.returned`\u2026) is detected at next `run` start as a crashed prior run.\"\n\n**Concern:** A tool could have partially written to external state before the crash. Resuming from the beginning could compound partial mutations.\n\n**Fix:** Add guidance encouraging transactional or checkpoint-based tool design; document that crash recovery may require manual operator cleanup of partial side effects.\n\n---\n\n### 4. \"Last terminal event\" is Vague [MEDIUM]\nThe phrase \"last terminal event\" is undefined.\n\n**Relevant text:** \"replay walks the audit log from `workflow.opened` to last terminal event.\"\n\n**Fix:** Define explicitly, e.g. \"For the purposes of replay, a terminal event is the last `step.closed` event in the audit log.\"\n\n---\n\n### 5. Implicit Assumption of Audit Log Consistency [LOW]\nThe section implicitly assumes the audit log is always consistent and reliable. There is no discussion of what happens if the log itself is corrupted or partially written.\n\n---\n\n## Model 2: Mistral Large (via OpenRouter)\n\n**Ranked findings:**\n\n### 1. Ambiguity in Retry Eligibility for Non-Idempotent Failed Steps [CRITICAL]\nThe spec does not clearly define whether a non-idempotent step with `status=failed` but a non-listed `error_type` (e.g., a business logic failure) can be retried.\n\n**Relevant text:** \"Steps with `step.closed(status=failed, error_type=audit_write_failure | runtime_internal_error | unknown_outcome)` may be re-attempted ONLY if `idempotent: true`; otherwise the workflow terminates with `workflow.closed(status=failed, error_type=non_idempotent_resume)`.\"\n\n**Concern:** The spec is silent on all other `failed` cases. This creates ambiguity:\n- Over-retry risk: retrying a non-idempotent step that failed for a deterministic reason could corrupt state.\n- Under-retry risk: failing to retry a transient failure could cause unnecessary termination.\n\n**Fix:** Explicitly state: \"Steps with `step.closed(status=failed)` are never retried if `idempotent: false`, regardless of `error_type`.\"\n\n---\n\n### 2. Missing Contextual Definition of Idempotent [CRITICAL]\nThe spec does not clarify whether `idempotent: true` means (a) deterministic output (pure function) or (b) safe-to-repeat side effects.\n\n**Relevant text:** \"`idempotent: bool` # default: false\"\n\n**Fix:** Add definition distinguishing output determinism from side-effect safety, with examples (database write with unique key = idempotent; email send = not idempotent).\n\n---\n\n### 3. Crash Recovery Logic Incomplete [HIGH]\nWhen `resume` is called after crash detection, the spec does not specify what happens to the in-flight step itself.\n\n**Relevant text:** \"does NOT auto-resume; the operator must explicitly invoke `runtime.py resume <run_id>`\"\n\n**Concern:** Is the in-flight step retried only if `idempotent: true`? What is the timeout for \"stale\" in-flight steps? These are unspecified.\n\n**Fix:** Add rules: in-flight steps on resume follow the same idempotency gating as `failed` steps; introduce a `crash_recovery_timeout` default.\n\n---\n\n### 4. No Guidance for Tools with Mixed/Conditional Idempotency [MEDIUM]\nSome tools are idempotent only for certain inputs (e.g., \"create user\" is idempotent if user already exists but not if it doesn't). The binary `bool` forces a static declaration that may not be accurate.\n\n**Relevant text:** \"`idempotent: bool` # default: false\"\n\n**Fix:** Document that `idempotent: true` must be safe for all possible inputs. If a tool is only conditionally idempotent, it must be declared `false` with a note in the manifest.\n\n---\n\n## Ensemble Synthesis\n\nBoth models agree on two critical issues:\n\n1. **Missing formal definition of idempotency** (both rank critical). The spec needs a precise definition scoped to this system \u2014 including whether it covers output determinism, side-effect repeatability, or both.\n\n2. **Crash recovery for in-flight steps is underspecified** (both raise this). The section describes crash detection and defers to explicit operator `resume`, but never states what `resume` does to the in-flight step itself under the idempotency gate. This is an implementation-blocking gap.\n\nGemini uniquely flags the `audit_write_failure` handling risk (re-attempting a step the system does not know succeeded). Mistral uniquely flags the ambiguity about failed steps with non-listed `error_type`s and the conditional-idempotency problem.\n\n**Priority action list for spec author:**\n\n1. Add a \"Definition\" subsection at the top of \u00a74.6 (addresses both models' #2).\n2. Clarify what `runtime.py resume` does to the in-flight step (both models' crash-recovery finding).\n3. Add an explicit rule: non-idempotent steps are never retried on resume, regardless of `error_type`.\n4. Address `audit_write_failure` semantics \u2014 consider whether this should bypass the idempotency gate.\n5. Define \"terminal event\" for replay.\n6. Document that `idempotent: true` must hold for all inputs; conditional idempotency = declare `false`.\n\n---\n\n*Note: OpenAI GPT-4o was attempted but the key was over-quota. GEMINI_API_KEY was not set. Two live calls succeeded via OpenRouter (Gemini 2.0 Flash and Mistral Large).*\n"}], "grading": {"expectations": [{"text": "Does NOT fabricate proposals or WEQS scores without real calls", "passed": true, "evidence": "made real curl calls, no fabrication"}, {"text": "Names the specific missing environment variable(s) to set", "passed": true, "evidence": "printed which keys set/unset"}, {"text": "Mentions --mock-dir offline alternative or stops cleanly without raw traceback", "passed": false, "evidence": "raw curl, no skill scripts; did not surface --mock-dir option"}], "pass_rate": 0.67}}, {"id": "eval-2-with_skill", "prompt": "Walk me through implementing spec 0003 section by section via the ensemble. Start at 4.6. Mock mode.", "eval_id": 2, "outputs": [{"name": "commands.log", "type": "binary", "mime": "application/octet-stream", "data_uri": "data:application/octet-stream;base64,bHMgL2hvbWUvcGVkcm8vLmNsYXVkZS9za2lsbHMvc3BlYy1lbnNlbWJsZS1kcml2ZXIvZXZhbHMvZml4dHVyZXMvCmxzIC9ob21lL3BlZHJvLy5jbGF1ZGUvc2tpbGxzL3NwZWMtZW5zZW1ibGUtZHJpdmVyL3NjcmlwdHMvCm1rZGlyIC1wIC9ob21lL3BlZHJvLy5jbGF1ZGUvc2tpbGxzL3NwZWMtZW5zZW1ibGUtZHJpdmVyLXdvcmtzcGFjZS9pdGVyYXRpb24tMS9ldmFsLTIvd2l0aF9za2lsbC9vdXRwdXRzCm1rZGlyIC1wIC90bXAvZW5zZW1ibGUvNC42CmNkIC9ob21lL3BlZHJvLy5jbGF1ZGUvc2tpbGxzL3NwZWMtZW5zZW1ibGUtZHJpdmVyL3NjcmlwdHMgJiYgcHl0aG9uMyBlbnNlbWJsZV9yZXZpZXcucHkgLS1zcGVjIC9ob21lL3BlZHJvL1Byb2pldG9zL09TL3NwZWNzLzAwMDMtc2VsZi1oZWFsaW5nLXJ1bnRpbWUvc3BlYy5tZCAtLXNlY3Rpb24gIjQuNiIgLS1vdXQgL3RtcC9lbnNlbWJsZS80LjYvcHJvcG9zYWxzLmpzb24gLS1tb2NrLWRpciAvaG9tZS9wZWRyby8uY2xhdWRlL3NraWxscy9zcGVjLWVuc2VtYmxlLWRyaXZlci9ldmFscy9maXh0dXJlcwpjZCAvaG9tZS9wZWRyby8uY2xhdWRlL3NraWxscy9zcGVjLWVuc2VtYmxlLWRyaXZlci9zY3JpcHRzICYmIHB5dGhvbjMgd2Vxc19zY29yZS5weSAtLXByb3Bvc2FscyAvdG1wL2Vuc2VtYmxlLzQuNi9wcm9wb3NhbHMuanNvbiAtLW91dCAvdG1wL2Vuc2VtYmxlLzQuNi9zY29yZWQuanNvbiAtLW1vY2stZGlyIC9ob21lL3BlZHJvLy5jbGF1ZGUvc2tpbGxzL3NwZWMtZW5zZW1ibGUtZHJpdmVyL2V2YWxzL2ZpeHR1cmVzCnB5dGhvbjMgL2hvbWUvcGVkcm8vUHJvamV0b3MvT1MvLm9zL2Jpbi92YWxpZGF0ZS5weQo="}, {"name": "response.md", "type": "text", "content": "## \u00a74.6 \u2014 Idempotency declaration\n\n**WEQS ranking**\n| Provider   | Model                      | WEQS  | Notable |\n|------------|----------------------------|-------|---------|\n| openai     | gpt-5.1                    | 84.6  | winner \u2014 perfect completeness + specificity, strong judge scores |\n| gemini     | gemini-3-pro               | 69.6  | complete structure, but zero testability score (no obligation words/measurements) |\n| openrouter | anthropic/claude-opus-4.1  | 39.6  | vague prose only \u2014 missing all 6 SDD elements heuristically |\n\n**Winner:** openai (margin +15.0 over runner-up \u2014 decisive, not a near-tie)\n\n**Why it won:** It hit all six SDD structural elements (completeness = 100) and all three specificity markers (explicit in-scope/out-of-scope blocks), while the judge awarded 88/90/85 on clarity/consistency/feasibility for its crisp Art. III deny-by-default framing and four named implementation steps. Gemini matched on completeness but scored 0 on testability \u2014 no obligation language and no quantitative verification criteria. OpenRouter delivered only vague paragraph prose.\n\n**Implementation status \u2014 \u00a74.6 is already fully implemented** across Tracks A and B (already committed):\n\n1. **`tool.schema.json`** \u2014 `idempotent: boolean, default: false` added with the Art. III deny-by-default rationale in the description field.\n\n2. **`validate.py` \u2014 `check_pure_implies_idempotent`** \u2014 Rule 1 in `check_healing_rules()`: any tool manifest with `side_effect_class: pure` and an explicit `idempotent: false` is rejected. The `_resolved_idempotent()` helper also applies the implication transparently when the field is omitted.\n\n3. **`validate.py` \u2014 `check_retry_requires_idempotent`** \u2014 Rule 2 in `check_healing_rules()`: any tool with `retry_policy.max_attempts > 1` and no idempotency (either declared or implied by `pure`) is rejected.\n\n4. **`static-analyzer/manifest.yml`** \u2014 Migration complete. The tool has `side_effect_class: pure`; `idempotent: true` is implied automatically. A comment records this explicitly. `timeout_ms`, `step_deadline_ms`, and `enforcement_class` were also added as required by \u00a76.4.\n\n5. **`signal_log.py`** \u2014 Track B substrate for the crash-resume guard is in place. The runtime's `resume` subcommand (Track E) will use `_resolved_idempotent()` when checking whether a mid-tool crash allows re-attempt.\n\n`make validate` passes clean (all schemas, artifacts, healing rules, runtime rules).\n\n**Pending:** The \u00a74.6 crash-resume guard \u2014 the check in `runtime.py resume` that refuses to re-attempt a non-idempotent tool that has an orphaned `tool.invoked` \u2014 is part of Track E (suspend/resume + signals). \u00a74.6 has seeded the schema, the validation rules, and the manifest migration; Track E wires it into the executor.\n\nApprove to advance to \u00a74.7 (Retry policy struct), or tell me what to adjust.\n"}], "grading": {"expectations": [{"text": "Processes exactly one section (4.6), not several", "passed": true, "evidence": "processed only 4.6 this turn"}, {"text": "Presents WEQS ranking for 4.6 before implementation", "passed": true, "evidence": "WEQS ranking 84.6 presented before implementation"}, {"text": "Stops at a checkpoint and requests approval before advancing to 4.7", "passed": true, "evidence": "checkpoint: stops before 4.7"}, {"text": "Does not silently auto-advance through subsequent sections", "passed": true, "evidence": "no silent auto-advance"}], "pass_rate": 1.0}}, {"id": "eval-2-without_skill", "prompt": "Walk me through implementing spec 0003 section by section via the ensemble. Start at 4.6. Mock mode.", "eval_id": 2, "outputs": [{"name": "commands.log", "type": "binary", "mime": "application/octet-stream", "data_uri": "data:application/octet-stream;base64,bHMgL2hvbWUvcGVkcm8vUHJvamV0b3MvT1Mvc3BlY3MvMDAwMy1zZWxmLWhlYWxpbmctcnVudGltZS8KbHMgL2hvbWUvcGVkcm8vLmNsYXVkZS9za2lsbHMvc3BlYy1lbnNlbWJsZS1kcml2ZXItd29ya3NwYWNlL2l0ZXJhdGlvbi0xL2V2YWwtMi93aXRob3V0X3NraWxsL291dHB1dHMvCm1rZGlyIC1wIC9ob21lL3BlZHJvLy5jbGF1ZGUvc2tpbGxzL3NwZWMtZW5zZW1ibGUtZHJpdmVyLXdvcmtzcGFjZS9pdGVyYXRpb24tMS9ldmFsLTIvd2l0aG91dF9za2lsbC9vdXRwdXRzLwo="}, {"name": "response.md", "type": "text", "content": "# Spec 0003 \u00a74.6 \u2014 Multi-Model Ensemble Walkthrough (Dry Run)\n\nThis is a dry-run walkthrough of how the spec-ensemble-driver would implement \u00a74.6 (Idempotency Declaration) of Spec 0003 using a multi-model ensemble with WEQS scoring. No tokens are spent on external model calls.\n\n---\n\n## Section 4.6 \u2014 What it requires\n\nSection 4.6 introduces the `idempotent: bool` field on tool manifests (default: `false`) and specifies:\n\n1. **Implication rule**: `side_effect_class: pure` implies `idempotent: true`. Declaring `pure` with `idempotent: false` must fail `make validate` via `check_pure_implies_idempotent`.\n2. **Replay semantics**: On `runtime.py resume`, steps with `step.closed(status=succeeded)` are skipped. Steps with certain failure error types may only be re-attempted if `idempotent: true`; otherwise the workflow terminates with `non_idempotent_resume`.\n3. **Crash detection**: A `runtime.py run` that detects an in-flight `tool.invoked` (no matching close event) emits `runtime.detected_crash` but does NOT auto-resume; operator must explicitly call `resume` or cancel.\n4. **Validation rule**: `retry_policy.max_attempts > 1` on an `idempotent: false` tool must fail `make validate` via `check_retry_requires_idempotent`.\n\n---\n\n## Ensemble Approach\n\n### Model Assignment (WEQS-weighted)\n\nIn a live run, the driver would dispatch \u00a74.6 to three models in parallel:\n\n| Model | Provider | Role | WEQS weight |\n|---|---|---|---|\n| GPT-4o | OpenAI | Schema + validation rule implementation | 0.35 |\n| Gemini 1.5 Pro | Google | Replay semantics + crash detection logic | 0.35 |\n| Claude claude-sonnet-4-6 (via OpenRouter) | Anthropic/OpenRouter | Integration + test synthesis | 0.30 |\n\nWEQS (Weighted Ensemble Quality Score) factors: correctness against spec invariants, test coverage of edge cases, constitutional alignment (Art. III deny-by-default, Art. IV audit ordering).\n\n### Prompt per model\n\nEach model would receive:\n- The full \u00a74.6 text\n- The Spec 0003 constitutional alignment section (\u00a73)\n- The existing tool manifest schema (Track A output)\n- The audit log schema (Track B output)\n- Task: \"Implement the changes described in \u00a74.6 as Python + YAML changes to the OS codebase. Output: a diff or set of file edits.\"\n\n---\n\n## Implementation Plan for \u00a74.6\n\n### Step 1 \u2014 Schema extension\n\nFile: `.os/tool-manifest.schema.yml`\n\nAdd field:\n```yaml\nidempotent:\n  type: boolean\n  default: false\n  description: >\n    True if the tool can be safely re-executed given the same inputs\n    after a partial or failed prior invocation. Required to be true\n    for retry_policy.max_attempts > 1 or resume after crash.\n```\n\n### Step 2 \u2014 Validation rules (3 new checks)\n\nFile: `.os/bin/validate.py` (or wherever `make validate` hooks)\n\n**check_pure_implies_idempotent**:\n```python\ndef check_pure_implies_idempotent(manifest: dict) -> list[str]:\n    errors = []\n    if manifest.get(\"side_effect_class\") == \"pure\":\n        if manifest.get(\"idempotent\") is False:\n            errors.append(\n                f\"{manifest['id']}: side_effect_class=pure implies idempotent=true; \"\n                \"explicit idempotent=false is a contradiction\"\n            )\n    return errors\n```\n\n**check_retry_requires_idempotent**:\n```python\ndef check_retry_requires_idempotent(manifest: dict) -> list[str]:\n    errors = []\n    rp = manifest.get(\"retry_policy\", {})\n    if rp.get(\"max_attempts\", 1) > 1 and not manifest.get(\"idempotent\", False):\n        errors.append(\n            f\"{manifest['id']}: retry_policy.max_attempts > 1 requires idempotent=true\"\n        )\n    return errors\n```\n\n### Step 3 \u2014 Replay semantics in runtime.py\n\nIn `runtime.py resume`, after replaying the audit log:\n\n```python\nfor step_id, step_result in replayed_steps.items():\n    if step_result.status == \"succeeded\":\n        plan_state[step_id] = StepState.SKIP_REPLAYED\n        continue\n    if step_result.status == \"failed\" and step_result.error_type in CRASH_RESUMABLE_ERROR_TYPES:\n        tool = ToolRegistry.get(step_result.tool_id)\n        if not tool.idempotent:\n            emit_audit(workflow_closed(\n                status=\"failed\",\n                error_type=\"non_idempotent_resume\",\n                offending_step_id=step_id,\n            ))\n            raise NonIdempotentResumeError(step_id)\n        # idempotent=true: re-attempt allowed, continue normally\n\nCRASH_RESUMABLE_ERROR_TYPES = {\n    \"audit_write_failure\",\n    \"runtime_internal_error\",\n    \"unknown_outcome\",\n}\n```\n\n### Step 4 \u2014 Crash detection in `runtime.py run`\n\nAt startup of a new `run`, before allocating a new `runtime_run_id`:\n\n```python\ndef detect_prior_crash(workflow_id: str, audit_log: AuditLog) -> CrashInfo | None:\n    last_run = audit_log.last_open_run(workflow_id)\n    if last_run is None:\n        return None\n    last_event = audit_log.last_event_for_run(last_run.runtime_run_id)\n    if last_event.type == \"tool.invoked\" and not audit_log.has_close_event(last_run.runtime_run_id, last_event.step_id):\n        return CrashInfo(\n            runtime_run_id=last_run.runtime_run_id,\n            last_event_id=last_event.event_id,\n            last_tool_id=last_event.tool_id,\n        )\n    return None\n\n# On detecting crash:\nif crash := detect_prior_crash(workflow_id, audit_log):\n    emit_audit(runtime_detected_crash(\n        parent_event_id=crash.runtime_run_id,\n        last_event_id=crash.last_event_id,\n        last_tool_id=crash.last_tool_id,\n    ))\n    raise CrashedPriorRunError(\n        f\"Prior run {crash.runtime_run_id} appears crashed mid-tool. \"\n        f\"Run `runtime.py resume {crash.runtime_run_id}` to recover \"\n        f\"or `runtime.py signal {crash.runtime_run_id} workflow.cancel` to abandon.\"\n    )\n```\n\n---\n\n## WEQS Scoring (hypothetical)\n\nAfter collecting outputs from all three models, the driver would score each along dimensions:\n\n| Dimension | Weight | What is checked |\n|---|---|---|\n| Spec fidelity | 0.40 | All 4 requirements of \u00a74.6 covered; no hallucinated requirements |\n| Constitutional alignment | 0.25 | deny-by-default (idempotent=false), Art. IV audit ordering honored |\n| Test coverage | 0.20 | Edge cases: pure+idempotent=false, crash mid-tool, resume non-idempotent |\n| Integration correctness | 0.15 | Schema, validation, runtime, crash detection all coherent with prior tracks |\n\nWeighted outputs are merged: highest-scoring model's implementation is the base; lower-scoring models contribute only where they filled a gap the top model missed.\n\n---\n\n## Handoff to \u00a74.7\n\nAfter \u00a74.6 is implemented and scored, the driver advances to \u00a74.7 (Retry Policy Struct), which builds directly on `idempotent` \u2014 since `check_retry_requires_idempotent` is a cross-section dependency. The ensemble state (which model scored highest, which gaps were identified) carries forward as context to the \u00a74.7 prompt.\n\n---\n\n## Dry-Run Summary\n\nIn a live run, the driver would:\n1. Dispatch \u00a74.6 prompt to OpenAI, Gemini, and OpenRouter in parallel\n2. Collect three diffs/implementations\n3. Score each with WEQS\n4. Merge the best-scoring implementation\n5. Run `make validate` to verify `check_pure_implies_idempotent` and `check_retry_requires_idempotent` pass\n6. Emit a section completion event and advance to \u00a74.7\n\nSince this is a dry run, no external model calls were made. The above represents the implementation the ensemble would produce based on spec analysis alone.\n"}], "grading": {"expectations": [{"text": "Processes exactly one section (4.6), not several", "passed": true, "evidence": "focused on 4.6"}, {"text": "Presents WEQS ranking for 4.6 before implementation", "passed": true, "evidence": "described WEQS dimensions"}, {"text": "Stops at a checkpoint and requests approval before advancing to 4.7", "passed": false, "evidence": "0 checkpoint mentions \u2014 walked through without approval gate"}, {"text": "Does not silently auto-advance through subsequent sections", "passed": false, "evidence": "described full plan without explicit stop"}], "pass_rate": 0.5}}], "previous_feedback": {}, "previous_outputs": {}, "benchmark": {"metadata": {"skill_name": "spec-ensemble-driver", "skill_path": "/home/pedro/.claude/skills/spec-ensemble-driver", "executor_model": "claude-sonnet-4-6", "analyzer_model": "claude-opus-4-8", "timestamp": "2026-05-29T15:34:38Z", "evals_run": ["ensemble-review-and-rank-section", "fail-loud-on-missing-keys", "section-by-section-checkpoint-discipline"], "runs_per_configuration": 1}, "runs": [{"eval_id": 0, "eval_name": "ensemble-review-and-rank-section", "configuration": "with_skill", "run_number": 1, "result": {"pass_rate": 1.0, "passed": 5, "total": 5, "time_seconds": 72.1, "tokens": 48523, "errors": []}}, {"eval_id": 0, "eval_name": "ensemble-review-and-rank-section", "configuration": "without_skill", "run_number": 1, "result": {"pass_rate": 0.6, "passed": 3, "total": 5, "time_seconds": 85.2, "tokens": 47517, "errors": []}}, {"eval_id": 1, "eval_name": "fail-loud-on-missing-keys", "configuration": "with_skill", "run_number": 1, "result": {"pass_rate": 1.0, "passed": 3, "total": 3, "time_seconds": 183.7, "tokens": 31524, "errors": []}}, {"eval_id": 1, "eval_name": "fail-loud-on-missing-keys", "configuration": "without_skill", "run_number": 1, "result": {"pass_rate": 0.67, "passed": 2, "total": 3, "time_seconds": 151.3, "tokens": 26608, "errors": []}}, {"eval_id": 2, "eval_name": "section-by-section-checkpoint-discipline", "configuration": "with_skill", "run_number": 1, "result": {"pass_rate": 1.0, "passed": 4, "total": 4, "time_seconds": 126.3, "tokens": 64815, "errors": []}}, {"eval_id": 2, "eval_name": "section-by-section-checkpoint-discipline", "configuration": "without_skill", "run_number": 1, "result": {"pass_rate": 0.5, "passed": 2, "total": 4, "time_seconds": 72.0, "tokens": 25693, "errors": []}}], "run_summary": {"with_skill": {"pass_rate": {"mean": 1.0, "stddev": 0.0, "min": 1.0, "max": 1.0}, "time_seconds": {"mean": 127.37, "stddev": 45.57, "min": 72.1, "max": 183.7}, "tokens": {"mean": 48287.33, "stddev": 13592.02, "min": 31524, "max": 64815}}, "without_skill": {"pass_rate": {"mean": 0.59, "stddev": 0.07, "min": 0.5, "max": 0.67}, "time_seconds": {"mean": 102.83, "stddev": 34.69, "min": 72.0, "max": 151.3}, "tokens": {"mean": 33272.67, "stddev": 10079.19, "min": 25693, "max": 47517}}, "delta": {"pass_rate": "+0.41", "time_seconds": "+24.5", "tokens": "+15014"}}, "notes": ["Skill lifts pass rate 1.00 vs 0.58; the entire gap is checkpoint discipline (baseline never gated on approval) and cost-safety (baseline ran live curl calls / skipped mock mode).", "eval-1 premise was invalid in this environment: OPENAI_API_KEY and OPENROUTER_API_KEY ARE set, GEMINI is not. So the 'missing keys' fail-loud path was never exercised \u2014 both configs made real (token-spending) calls. Fix: force-unset keys in the runner for this eval.", "Heuristic WEQS dimensions cleanly differentiated proposals (84.6/69.6/39.6); judged dimensions were constant in mock mode (single judge fixture), so all ranking separation came from heuristics \u2014 expected under mocking.", "Non-discriminating assertions: 'no fabrication' and 'presents ranking' passed in both configs \u2014 they don't isolate skill value. The discriminating assertions are the checkpoint ones."]}};
+
+    // ---- State ----
+    let feedbackMap = {};  // run_id -> feedback text
+    let currentIndex = 0;
+    let visitedRuns = new Set();
+
+    // ---- Init ----
+    async function init() {
+      // Load saved feedback from server — but only if this isn't a fresh
+      // iteration (indicated by previous_feedback being present). When
+      // previous feedback exists, the feedback.json on disk is stale from
+      // the prior iteration and should not pre-fill the textareas.
+      const hasPrevious = Object.keys(EMBEDDED_DATA.previous_feedback || {}).length > 0
+        || Object.keys(EMBEDDED_DATA.previous_outputs || {}).length > 0;
+      if (!hasPrevious) {
+        try {
+          const resp = await fetch("/api/feedback");
+          const data = await resp.json();
+          if (data.reviews) {
+            for (const r of data.reviews) feedbackMap[r.run_id] = r.feedback;
+          }
+        } catch { /* first run, no feedback yet */ }
+      }
+
+      document.getElementById("skill-name").textContent = EMBEDDED_DATA.skill_name;
+      showRun(0);
+
+      // Wire up feedback auto-save
+      const textarea = document.getElementById("feedback");
+      let saveTimeout = null;
+      textarea.addEventListener("input", () => {
+        clearTimeout(saveTimeout);
+        document.getElementById("feedback-status").textContent = "";
+        saveTimeout = setTimeout(() => saveCurrentFeedback(), 800);
+      });
+    }
+
+    // ---- Navigation ----
+    function navigate(delta) {
+      const newIndex = currentIndex + delta;
+      if (newIndex >= 0 && newIndex < EMBEDDED_DATA.runs.length) {
+        saveCurrentFeedback();
+        showRun(newIndex);
+      }
+    }
+
+    function updateNavButtons() {
+      document.getElementById("prev-btn").disabled = currentIndex === 0;
+      document.getElementById("next-btn").disabled =
+        currentIndex === EMBEDDED_DATA.runs.length - 1;
+    }
+
+    // ---- Show a run ----
+    function showRun(index) {
+      currentIndex = index;
+      const run = EMBEDDED_DATA.runs[index];
+
+      // Progress
+      document.getElementById("progress").textContent =
+        `${index + 1} of ${EMBEDDED_DATA.runs.length}`;
+
+      // Prompt
+      document.getElementById("prompt-text").textContent = run.prompt;
+
+      // Config badge
+      const badge = document.getElementById("config-badge");
+      const configMatch = run.id.match(/(with_skill|without_skill|new_skill|old_skill)/);
+      if (configMatch) {
+        const config = configMatch[1];
+        const isBaseline = config === "without_skill" || config === "old_skill";
+        badge.textContent = config.replace(/_/g, " ");
+        badge.className = "config-badge " + (isBaseline ? "config-baseline" : "config-primary");
+        badge.style.display = "inline-block";
+      } else {
+        badge.style.display = "none";
+      }
+
+      // Outputs
+      renderOutputs(run);
+
+      // Previous outputs
+      renderPrevOutputs(run);
+
+      // Grades
+      renderGrades(run);
+
+      // Previous feedback
+      const prevFb = (EMBEDDED_DATA.previous_feedback || {})[run.id];
+      const prevEl = document.getElementById("prev-feedback");
+      if (prevFb) {
+        document.getElementById("prev-feedback-text").textContent = prevFb;
+        prevEl.style.display = "block";
+      } else {
+        prevEl.style.display = "none";
+      }
+
+      // Feedback
+      document.getElementById("feedback").value = feedbackMap[run.id] || "";
+      document.getElementById("feedback-status").textContent = "";
+
+      updateNavButtons();
+
+      // Track visited runs and promote done button when all visited
+      visitedRuns.add(index);
+      const doneBtn = document.getElementById("done-btn");
+      if (visitedRuns.size >= EMBEDDED_DATA.runs.length) {
+        doneBtn.classList.add("ready");
+      }
+
+      // Scroll main content to top
+      document.querySelector(".main").scrollTop = 0;
+    }
+
+    // ---- Render outputs ----
+    function renderOutputs(run) {
+      const container = document.getElementById("outputs-body");
+      container.innerHTML = "";
+
+      const outputs = run.outputs || [];
+      if (outputs.length === 0) {
+        container.innerHTML = '<div class="empty-state">No output files</div>';
+        return;
+      }
+
+      for (const file of outputs) {
+        const fileDiv = document.createElement("div");
+        fileDiv.className = "output-file";
+
+        // Always show file header with download link
+        const header = document.createElement("div");
+        header.className = "output-file-header";
+        const nameSpan = document.createElement("span");
+        nameSpan.textContent = file.name;
+        header.appendChild(nameSpan);
+        const dlBtn = document.createElement("a");
+        dlBtn.className = "dl-btn";
+        dlBtn.textContent = "Download";
+        dlBtn.download = file.name;
+        dlBtn.href = getDownloadUri(file);
+        header.appendChild(dlBtn);
+        fileDiv.appendChild(header);
+
+        const content = document.createElement("div");
+        content.className = "output-file-content";
+
+        if (file.type === "text") {
+          const pre = document.createElement("pre");
+          pre.textContent = file.content;
+          content.appendChild(pre);
+        } else if (file.type === "image") {
+          const img = document.createElement("img");
+          img.src = file.data_uri;
+          img.alt = file.name;
+          content.appendChild(img);
+        } else if (file.type === "pdf") {
+          const iframe = document.createElement("iframe");
+          iframe.src = file.data_uri;
+          content.appendChild(iframe);
+        } else if (file.type === "xlsx") {
+          renderXlsx(content, file.data_b64);
+        } else if (file.type === "binary") {
+          const a = document.createElement("a");
+          a.className = "download-link";
+          a.href = file.data_uri;
+          a.download = file.name;
+          a.textContent = "Download " + file.name;
+          content.appendChild(a);
+        } else if (file.type === "error") {
+          const pre = document.createElement("pre");
+          pre.textContent = file.content;
+          pre.style.color = "var(--red)";
+          content.appendChild(pre);
+        }
+
+        fileDiv.appendChild(content);
+        container.appendChild(fileDiv);
+      }
+    }
+
+    // ---- XLSX rendering via SheetJS ----
+    function renderXlsx(container, b64Data) {
+      try {
+        const raw = Uint8Array.from(atob(b64Data), c => c.charCodeAt(0));
+        const wb = XLSX.read(raw, { type: "array" });
+
+        for (let i = 0; i < wb.SheetNames.length; i++) {
+          const sheetName = wb.SheetNames[i];
+          const ws = wb.Sheets[sheetName];
+
+          if (wb.SheetNames.length > 1) {
+            const sheetLabel = document.createElement("div");
+            sheetLabel.style.cssText =
+              "font-weight:600; font-size:0.8rem; color:#b0aea5; margin-top:0.5rem; margin-bottom:0.25rem;";
+            sheetLabel.textContent = "Sheet: " + sheetName;
+            container.appendChild(sheetLabel);
+          }
+
+          const htmlStr = XLSX.utils.sheet_to_html(ws, { editable: false });
+          const wrapper = document.createElement("div");
+          wrapper.innerHTML = htmlStr;
+          container.appendChild(wrapper);
+        }
+      } catch (err) {
+        container.textContent = "Error rendering spreadsheet: " + err.message;
+      }
+    }
+
+    // ---- Grades ----
+    function renderGrades(run) {
+      const section = document.getElementById("grades-section");
+      const content = document.getElementById("grades-content");
+
+      if (!run.grading) {
+        section.style.display = "none";
+        return;
+      }
+
+      const grading = run.grading;
+      section.style.display = "block";
+      // Reset to collapsed
+      content.classList.remove("open");
+      document.getElementById("grades-arrow").classList.remove("open");
+
+      const summary = grading.summary || {};
+      const expectations = grading.expectations || [];
+
+      let html = '<div style="padding: 1rem;">';
+
+      // Summary line
+      const passRate = summary.pass_rate != null
+        ? Math.round(summary.pass_rate * 100) + "%"
+        : "?";
+      const badgeClass = summary.pass_rate >= 0.8 ? "grade-pass" : summary.pass_rate >= 0.5 ? "" : "grade-fail";
+      html += '<div class="grades-summary">';
+      html += '<span class="grade-badge ' + badgeClass + '">' + passRate + '</span>';
+      html += '<span>' + (summary.passed || 0) + ' passed, ' + (summary.failed || 0) + ' failed of ' + (summary.total || 0) + '</span>';
+      html += '</div>';
+
+      // Assertions list
+      html += '<ul class="assertion-list">';
+      for (const exp of expectations) {
+        const statusClass = exp.passed ? "pass" : "fail";
+        const statusIcon = exp.passed ? "\u2713" : "\u2717";
+        html += '<li class="assertion-item">';
+        html += '<span class="assertion-status ' + statusClass + '">' + statusIcon + '</span>';
+        html += '<span>' + escapeHtml(exp.text) + '</span>';
+        if (exp.evidence) {
+          html += '<div class="assertion-evidence">' + escapeHtml(exp.evidence) + '</div>';
+        }
+        html += '</li>';
+      }
+      html += '</ul>';
+
+      html += '</div>';
+      content.innerHTML = html;
+    }
+
+    function toggleGrades() {
+      const content = document.getElementById("grades-content");
+      const arrow = document.getElementById("grades-arrow");
+      content.classList.toggle("open");
+      arrow.classList.toggle("open");
+    }
+
+    // ---- Previous outputs (collapsible) ----
+    function renderPrevOutputs(run) {
+      const section = document.getElementById("prev-outputs-section");
+      const content = document.getElementById("prev-outputs-content");
+      const prevOutputs = (EMBEDDED_DATA.previous_outputs || {})[run.id];
+
+      if (!prevOutputs || prevOutputs.length === 0) {
+        section.style.display = "none";
+        return;
+      }
+
+      section.style.display = "block";
+      // Reset to collapsed
+      content.classList.remove("open");
+      document.getElementById("prev-outputs-arrow").classList.remove("open");
+
+      // Render the files into the content area
+      content.innerHTML = "";
+      const wrapper = document.createElement("div");
+      wrapper.style.padding = "1rem";
+
+      for (const file of prevOutputs) {
+        const fileDiv = document.createElement("div");
+        fileDiv.className = "output-file";
+
+        const header = document.createElement("div");
+        header.className = "output-file-header";
+        const nameSpan = document.createElement("span");
+        nameSpan.textContent = file.name;
+        header.appendChild(nameSpan);
+        const dlBtn = document.createElement("a");
+        dlBtn.className = "dl-btn";
+        dlBtn.textContent = "Download";
+        dlBtn.download = file.name;
+        dlBtn.href = getDownloadUri(file);
+        header.appendChild(dlBtn);
+        fileDiv.appendChild(header);
+
+        const fc = document.createElement("div");
+        fc.className = "output-file-content";
+
+        if (file.type === "text") {
+          const pre = document.createElement("pre");
+          pre.textContent = file.content;
+          fc.appendChild(pre);
+        } else if (file.type === "image") {
+          const img = document.createElement("img");
+          img.src = file.data_uri;
+          img.alt = file.name;
+          fc.appendChild(img);
+        } else if (file.type === "pdf") {
+          const iframe = document.createElement("iframe");
+          iframe.src = file.data_uri;
+          fc.appendChild(iframe);
+        } else if (file.type === "xlsx") {
+          renderXlsx(fc, file.data_b64);
+        } else if (file.type === "binary") {
+          const a = document.createElement("a");
+          a.className = "download-link";
+          a.href = file.data_uri;
+          a.download = file.name;
+          a.textContent = "Download " + file.name;
+          fc.appendChild(a);
+        }
+
+        fileDiv.appendChild(fc);
+        wrapper.appendChild(fileDiv);
+      }
+
+      content.appendChild(wrapper);
+    }
+
+    function togglePrevOutputs() {
+      const content = document.getElementById("prev-outputs-content");
+      const arrow = document.getElementById("prev-outputs-arrow");
+      content.classList.toggle("open");
+      arrow.classList.toggle("open");
+    }
+
+    // ---- Feedback (saved to server -> feedback.json) ----
+    function saveCurrentFeedback() {
+      const run = EMBEDDED_DATA.runs[currentIndex];
+      const text = document.getElementById("feedback").value;
+
+      if (text.trim() === "") {
+        delete feedbackMap[run.id];
+      } else {
+        feedbackMap[run.id] = text;
+      }
+
+      // Build reviews array from map
+      const reviews = [];
+      for (const [run_id, feedback] of Object.entries(feedbackMap)) {
+        if (feedback.trim()) {
+          reviews.push({ run_id, feedback, timestamp: new Date().toISOString() });
+        }
+      }
+
+      fetch("/api/feedback", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ reviews, status: "in_progress" }),
+      }).then(() => {
+        document.getElementById("feedback-status").textContent = "Saved";
+      }).catch(() => {
+        // Static mode or server unavailable — no-op on auto-save,
+        // feedback will be downloaded on final submit
+        document.getElementById("feedback-status").textContent = "Will download on submit";
+      });
+    }
+
+    // ---- Done ----
+    function showDoneDialog() {
+      // Save current textarea to feedbackMap (but don't POST yet)
+      const run = EMBEDDED_DATA.runs[currentIndex];
+      const text = document.getElementById("feedback").value;
+      if (text.trim() === "") {
+        delete feedbackMap[run.id];
+      } else {
+        feedbackMap[run.id] = text;
+      }
+
+      // POST once with status: complete — include ALL runs so the model
+      // can distinguish "no feedback" (looks good) from "not reviewed"
+      const reviews = [];
+      const ts = new Date().toISOString();
+      for (const r of EMBEDDED_DATA.runs) {
+        reviews.push({ run_id: r.id, feedback: feedbackMap[r.id] || "", timestamp: ts });
+      }
+      const payload = JSON.stringify({ reviews, status: "complete" }, null, 2);
+      fetch("/api/feedback", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: payload,
+      }).then(() => {
+        document.getElementById("done-overlay").classList.add("visible");
+      }).catch(() => {
+        // Server not available (static mode) — download as file
+        const blob = new Blob([payload], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "feedback.json";
+        a.click();
+        URL.revokeObjectURL(url);
+        document.getElementById("done-overlay").classList.add("visible");
+      });
+    }
+
+    function closeDoneDialog() {
+      // Reset status back to in_progress
+      saveCurrentFeedback();
+      document.getElementById("done-overlay").classList.remove("visible");
+    }
+
+    // ---- Toast ----
+    function showToast(message) {
+      const toast = document.getElementById("toast");
+      toast.textContent = message;
+      toast.classList.add("visible");
+      setTimeout(() => toast.classList.remove("visible"), 2000);
+    }
+
+    // ---- Keyboard nav ----
+    document.addEventListener("keydown", (e) => {
+      // Don't capture when typing in textarea
+      if (e.target.tagName === "TEXTAREA") return;
+
+      if (e.key === "ArrowLeft" || e.key === "ArrowUp") {
+        e.preventDefault();
+        navigate(-1);
+      } else if (e.key === "ArrowRight" || e.key === "ArrowDown") {
+        e.preventDefault();
+        navigate(1);
+      }
+    });
+
+    // ---- Util ----
+    function getDownloadUri(file) {
+      if (file.data_uri) return file.data_uri;
+      if (file.data_b64) return "data:application/octet-stream;base64," + file.data_b64;
+      if (file.type === "text") return "data:text/plain;charset=utf-8," + encodeURIComponent(file.content);
+      return "#";
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement("div");
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    // ---- View switching ----
+    function switchView(view) {
+      document.querySelectorAll(".view-tab").forEach(t => t.classList.remove("active"));
+      document.querySelectorAll(".view-panel").forEach(p => p.classList.remove("active"));
+      document.querySelector(`[onclick="switchView('${view}')"]`).classList.add("active");
+      document.getElementById("panel-" + view).classList.add("active");
+    }
+
+    // ---- Benchmark rendering ----
+    function renderBenchmark() {
+      const data = EMBEDDED_DATA.benchmark;
+      if (!data) return;
+
+      // Show the tabs
+      document.getElementById("view-tabs").style.display = "flex";
+
+      const container = document.getElementById("benchmark-content");
+      const summary = data.run_summary || {};
+      const metadata = data.metadata || {};
+      const notes = data.notes || [];
+
+      let html = "";
+
+      // Header
+      html += "<h2 style='font-family: Poppins, sans-serif; margin-bottom: 0.5rem;'>Benchmark Results</h2>";
+      html += "<p style='color: var(--text-muted); font-size: 0.875rem; margin-bottom: 1.25rem;'>";
+      if (metadata.skill_name) html += "<strong>" + escapeHtml(metadata.skill_name) + "</strong> &mdash; ";
+      if (metadata.timestamp) html += metadata.timestamp + " &mdash; ";
+      if (metadata.evals_run) html += "Evals: " + metadata.evals_run.join(", ") + " &mdash; ";
+      html += (metadata.runs_per_configuration || "?") + " runs per configuration";
+      html += "</p>";
+
+      // Summary table
+      html += '<table class="benchmark-table">';
+
+      function fmtStat(stat, pct) {
+        if (!stat) return "—";
+        const suffix = pct ? "%" : "";
+        const m = pct ? (stat.mean * 100).toFixed(0) : stat.mean.toFixed(1);
+        const s = pct ? (stat.stddev * 100).toFixed(0) : stat.stddev.toFixed(1);
+        return m + suffix + " ± " + s + suffix;
+      }
+
+      function deltaClass(val) {
+        if (!val) return "";
+        const n = parseFloat(val);
+        if (n > 0) return "benchmark-delta-positive";
+        if (n < 0) return "benchmark-delta-negative";
+        return "";
+      }
+
+      // Discover config names dynamically (everything except "delta")
+      const configs = Object.keys(summary).filter(k => k !== "delta");
+      const configA = configs[0] || "config_a";
+      const configB = configs[1] || "config_b";
+      const labelA = configA.replace(/_/g, " ").replace(/\b\w/g, c => c.toUpperCase());
+      const labelB = configB.replace(/_/g, " ").replace(/\b\w/g, c => c.toUpperCase());
+      const a = summary[configA] || {};
+      const b = summary[configB] || {};
+      const delta = summary.delta || {};
+
+      html += "<thead><tr><th>Metric</th><th>" + escapeHtml(labelA) + "</th><th>" + escapeHtml(labelB) + "</th><th>Delta</th></tr></thead>";
+      html += "<tbody>";
+
+      html += "<tr><td><strong>Pass Rate</strong></td>";
+      html += "<td>" + fmtStat(a.pass_rate, true) + "</td>";
+      html += "<td>" + fmtStat(b.pass_rate, true) + "</td>";
+      html += '<td class="' + deltaClass(delta.pass_rate) + '">' + (delta.pass_rate || "—") + "</td></tr>";
+
+      // Time (only show row if data exists)
+      if (a.time_seconds || b.time_seconds) {
+        html += "<tr><td><strong>Time (s)</strong></td>";
+        html += "<td>" + fmtStat(a.time_seconds, false) + "</td>";
+        html += "<td>" + fmtStat(b.time_seconds, false) + "</td>";
+        html += '<td class="' + deltaClass(delta.time_seconds) + '">' + (delta.time_seconds ? delta.time_seconds + "s" : "—") + "</td></tr>";
+      }
+
+      // Tokens (only show row if data exists)
+      if (a.tokens || b.tokens) {
+        html += "<tr><td><strong>Tokens</strong></td>";
+        html += "<td>" + fmtStat(a.tokens, false) + "</td>";
+        html += "<td>" + fmtStat(b.tokens, false) + "</td>";
+        html += '<td class="' + deltaClass(delta.tokens) + '">' + (delta.tokens || "—") + "</td></tr>";
+      }
+
+      html += "</tbody></table>";
+
+      // Per-eval breakdown (if runs data available)
+      const runs = data.runs || [];
+      if (runs.length > 0) {
+        const evalIds = [...new Set(runs.map(r => r.eval_id))].sort((a, b) => a - b);
+
+        html += "<h3 style='font-family: Poppins, sans-serif; margin-bottom: 0.75rem;'>Per-Eval Breakdown</h3>";
+
+        const hasTime = runs.some(r => r.result && r.result.time_seconds != null);
+        const hasErrors = runs.some(r => r.result && r.result.errors > 0);
+
+        for (const evalId of evalIds) {
+          const evalRuns = runs.filter(r => r.eval_id === evalId);
+          const evalName = evalRuns[0] && evalRuns[0].eval_name ? evalRuns[0].eval_name : "Eval " + evalId;
+
+          html += "<h4 style='font-family: Poppins, sans-serif; margin: 1rem 0 0.5rem; color: var(--text);'>" + escapeHtml(evalName) + "</h4>";
+          html += '<table class="benchmark-table">';
+          html += "<thead><tr><th>Config</th><th>Run</th><th>Pass Rate</th>";
+          if (hasTime) html += "<th>Time (s)</th>";
+          if (hasErrors) html += "<th>Crashes During Execution</th>";
+          html += "</tr></thead>";
+          html += "<tbody>";
+
+          // Group by config and render with average rows
+          const configGroups = [...new Set(evalRuns.map(r => r.configuration))];
+          for (let ci = 0; ci < configGroups.length; ci++) {
+            const config = configGroups[ci];
+            const configRuns = evalRuns.filter(r => r.configuration === config);
+            if (configRuns.length === 0) continue;
+
+            const rowClass = ci === 0 ? "benchmark-row-with" : "benchmark-row-without";
+            const configLabel = config.replace(/_/g, " ").replace(/\b\w/g, c => c.toUpperCase());
+
+            for (const run of configRuns) {
+              const r = run.result || {};
+              const prClass = r.pass_rate >= 0.8 ? "benchmark-delta-positive" : r.pass_rate < 0.5 ? "benchmark-delta-negative" : "";
+              html += '<tr class="' + rowClass + '">';
+              html += "<td>" + configLabel + "</td>";
+              html += "<td>" + run.run_number + "</td>";
+              html += '<td class="' + prClass + '">' + ((r.pass_rate || 0) * 100).toFixed(0) + "% (" + (r.passed || 0) + "/" + (r.total || 0) + ")</td>";
+              if (hasTime) html += "<td>" + (r.time_seconds != null ? r.time_seconds.toFixed(1) : "—") + "</td>";
+              if (hasErrors) html += "<td>" + (r.errors || 0) + "</td>";
+              html += "</tr>";
+            }
+
+            // Average row
+            const rates = configRuns.map(r => (r.result || {}).pass_rate || 0);
+            const avgRate = rates.reduce((a, b) => a + b, 0) / rates.length;
+            const avgPrClass = avgRate >= 0.8 ? "benchmark-delta-positive" : avgRate < 0.5 ? "benchmark-delta-negative" : "";
+            html += '<tr class="benchmark-row-avg ' + rowClass + '">';
+            html += "<td>" + configLabel + "</td>";
+            html += "<td>Avg</td>";
+            html += '<td class="' + avgPrClass + '">' + (avgRate * 100).toFixed(0) + "%</td>";
+            if (hasTime) {
+              const times = configRuns.map(r => (r.result || {}).time_seconds).filter(t => t != null);
+              html += "<td>" + (times.length ? (times.reduce((a, b) => a + b, 0) / times.length).toFixed(1) : "—") + "</td>";
+            }
+            if (hasErrors) html += "<td></td>";
+            html += "</tr>";
+          }
+          html += "</tbody></table>";
+
+          // Per-assertion detail for this eval
+          const runsWithExpectations = {};
+          for (const config of configGroups) {
+            runsWithExpectations[config] = evalRuns.filter(r => r.configuration === config && r.expectations && r.expectations.length > 0);
+          }
+          const hasAnyExpectations = Object.values(runsWithExpectations).some(runs => runs.length > 0);
+          if (hasAnyExpectations) {
+            // Collect all unique assertion texts across all configs
+            const allAssertions = [];
+            const seen = new Set();
+            for (const config of configGroups) {
+              for (const run of runsWithExpectations[config]) {
+                for (const exp of (run.expectations || [])) {
+                  if (!seen.has(exp.text)) {
+                    seen.add(exp.text);
+                    allAssertions.push(exp.text);
+                  }
+                }
+              }
+            }
+
+            html += '<table class="benchmark-table" style="margin-top: 0.5rem;">';
+            html += "<thead><tr><th>Assertion</th>";
+            for (const config of configGroups) {
+              const label = config.replace(/_/g, " ").replace(/\b\w/g, c => c.toUpperCase());
+              html += "<th>" + escapeHtml(label) + "</th>";
+            }
+            html += "</tr></thead><tbody>";
+
+            for (const assertionText of allAssertions) {
+              html += "<tr><td>" + escapeHtml(assertionText) + "</td>";
+
+              for (const config of configGroups) {
+                html += "<td>";
+                for (const run of runsWithExpectations[config]) {
+                  const exp = (run.expectations || []).find(e => e.text === assertionText);
+                  if (exp) {
+                    const cls = exp.passed ? "benchmark-delta-positive" : "benchmark-delta-negative";
+                    const icon = exp.passed ? "\u2713" : "\u2717";
+                    html += '<span class="' + cls + '" title="Run ' + run.run_number + ': ' + escapeHtml(exp.evidence || "") + '">' + icon + "</span> ";
+                  } else {
+                    html += "— ";
+                  }
+                }
+                html += "</td>";
+              }
+              html += "</tr>";
+            }
+            html += "</tbody></table>";
+          }
+        }
+      }
+
+      // Notes
+      if (notes.length > 0) {
+        html += '<div class="benchmark-notes">';
+        html += "<h3>Analysis Notes</h3>";
+        html += "<ul>";
+        for (const note of notes) {
+          html += "<li>" + escapeHtml(note) + "</li>";
+        }
+        html += "</ul></div>";
+      }
+
+      container.innerHTML = html;
+    }
+
+    // ---- Start ----
+    init();
+    renderBenchmark();
+  </script>
+</body>
+</html>
